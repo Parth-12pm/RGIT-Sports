@@ -1,0 +1,48 @@
+import { z } from "zod";
+
+const text = z.string().max(2000);
+const href = z.string().max(500).regex(/^(\/(?!\/)|https:\/\/|mailto:|tel:|#|$)/, "Link must start with /, https://, mailto:, tel: or #");
+const image = z.string().max(500).regex(/^(https:\/\/res\.cloudinary\.com\/|\/(?!\/)|$)/, "Image must be a Cloudinary URL");
+const list = <T extends z.ZodTypeAny>(t: T) => z.array(t).max(300);
+const card = z.object({ title: text, text });
+const label = z.object({ eyebrow: text, title: text });
+const link = z.object({ label: text, href });
+const seo = z.object({ title: text, description: text });
+
+export const contentSchema = z.object({
+  site: z.object({ name: text, college: text, logo: image, ogImage: image, nav: list(link), footerNote: text, footerLinks: list(link) }),
+  seo: z.object({ home: seo, about: seo, activities: seo, team: seo, contact: seo }),
+  home: z.object({
+    eyebrow: text, headline: text, headlineAccent: text, intro: text, heroImage: image,
+    primaryCta: link, secondaryCta: link, marquee: list(text), stats: list(z.object({ value: text, label: text })),
+    flagship: label, highlights: list(z.object({ title: text, text, when: text })),
+    notices: z.object({ title: text, items: list(z.object({ tag: text, text, date: text, href })) }),
+    games: label, badminton: card, chess: card, wins: label,
+    leads: z.object({ title: text, intro: text, people: list(z.object({ name: text, role: text, contact: text })) }),
+    closingTitle: text, closingText: text, closingCta: link,
+  }),
+  about: z.object({ title: text, intro: text, facilities: list(card), support: list(card), sports: list(text), yogaTitle: text, yogaText: text, image }),
+  activities: z.object({
+    title: text, intro: text,
+    events: list(z.object({ name: text, year: text, date: text, type: text, sports: text, image })),
+    achievements: list(z.object({ title: text, year: text, sport: text, players: text, image })),
+    gallery: list(z.object({ image, caption: text })),
+  }),
+  team: z.object({
+    title: text, intro: text, year: text,
+    levels: list(z.object({
+      name: text, layout: z.enum(["cards", "compact"]),
+      roles: list(z.object({ title: text, members: list(z.object({ name: text, branch: text, photo: image })) })),
+    })),
+  }),
+  contact: z.object({ title: text, intro: text, address: text, email: text, phone: text, instagram: text, gymkhana: text, mapQuery: text }),
+});
+export type Content = z.infer<typeof contentSchema>;
+
+export const messageSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  email: z.string().trim().email("Enter a valid email").max(120),
+  subject: z.string().trim().min(2, "Add a subject").max(120),
+  message: z.string().trim().min(10, "Write at least 10 characters").max(1500),
+});
+export type Message = z.infer<typeof messageSchema> & { id: string; at: string };

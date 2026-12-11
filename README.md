@@ -1,0 +1,50 @@
+# RGIT Sports & Yoga website
+
+Next.js (App Router), TypeScript, Tailwind with shadcn-style components, Motion, Cloudinary.
+
+## Run locally (Node 20.9+)
+    npm install
+    cp .env.example .env.local     # fill in the values
+    npm run dev                    # http://localhost:3000
+
+## Admin
+- `/login` then `/admin`. Every list can be added to, deleted from and reordered.
+- Team: add hierarchy levels, roles and members; each level uses large photo cards or a compact list.
+- Press **Save changes** after editing or uploading.
+- Messages from the contact form are listed under **Messages** (they are not emailed).
+
+## Deploy
+Set the variables from `.env.example` on the host. On serverless hosts (e.g. Vercel) `DATABASE_URL`
+(PostgreSQL) is required, because files written to disk do not persist. Without it, content is saved to `./data`.
+Set `NEXT_PUBLIC_SITE_URL` to the real address before building, for correct SEO links.
+
+## Notes
+- One shared admin password; sessions last 4 hours. Changing `RGIT_JWT_SECRET` logs everyone out.
+- Login and contact rate limits are per server instance.
+- Removing an image in the admin does not delete it from Cloudinary.
+- Two admins saving at the same time: the last save wins.
+- Starting content is in `lib/seed.ts`; it is used until the first save.
+
+## Design notes
+- Desi-maximalist ornament (truck-art bands, toran, rangoli, painted arch) sits at section edges and frames; content areas stay open.
+- Loading screen: once per session, about 2 s, skippable (click, tap or Esc). Page changes use a short curtain wipe.
+- All motion respects `prefers-reduced-motion`.
+- Hero picture: upload a photo under Admin > Landing page > Hero image to replace the painted arch.
+
+## Environment variables (just fill in the values)
+
+Copy `.env.example` to `.env.local` (or add the same names in your host's dashboard), then run `npm run check:env`.
+It lists which variables are set without printing them. The login page also shows a clear message if the password or JWT secret is missing.
+
+| Variable | Used for |
+|---|---|
+| `RGIT_ADMIN_PASSWORD` | admin login (10+ characters) |
+| `RGIT_JWT_SECRET` | signs the login cookie (32+ characters) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | signed image uploads from the admin page |
+| `NEXT_PUBLIC_SITE_URL` | canonical links and sitemap |
+| `DATABASE_URL` | optional PostgreSQL (needed on serverless hosts) |
+
+## Placeholders to replace
+
+Text in square brackets (`[Name]`, `[committee email]`, `[@instagram_handle]`, `[Gymkhana room number and floor]`, notice dates) is edited in /admin.
+Empty photo slots show a dashed "Photo placeholder" box. See `docs/IMAGE-SLOTS.md` for each slot, its size and where to upload it.
