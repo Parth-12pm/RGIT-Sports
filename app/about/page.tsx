@@ -1,4 +1,4 @@
-import { Shell, PageHero, Section, Divider, Photo, pageMetadata } from "@/components/site";
+import { PageJsonLd, Shell, PageHero, Section, Divider, Photo, pageMetadata } from "@/components/site";
 import { Card, Badge } from "@/components/ui/card";
 import { InView, Tilt } from "@/components/motion/primitives";
 import { Yogi } from "@/components/sports/icons";
@@ -13,6 +13,7 @@ export default async function About() {
   );
   return (
     <Shell>
+      <PageJsonLd type="AboutPage" path="/about" name={a.title} />
       <PageHero title={a.title} intro={a.intro} band={1} />
       {/* IMAGE SLOT: a.image (admin > About > Image). Wide 16:9 photo of the campus ground or the committee. */}
       <Photo src={a.image} alt={a.title} slot="Wide photo of the RGIT ground or the committee, 16:9" className="painted mx-auto mt-10 h-80 max-w-4xl rounded-2xl" />

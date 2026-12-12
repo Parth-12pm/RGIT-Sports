@@ -43,30 +43,30 @@ const octa = starPath(8, 19, 9.5);
 function bandTile(v: Band): { w: number; bg: string; el: ReactNode } {
   switch (v) {
     case "paisley":
-      return { w: 112, bg: "var(--muted)", el: <g>
+      return { w: 112, bg: "var(--paper)", el: <g>
         <g transform="translate(6 8)"><Paisley width="40" height="40" fill="var(--primary)" /></g>
         <g transform="translate(106 8) scale(-1 1)"><Paisley width="40" height="40" fill="var(--secondary)" /></g>
         {[56, 62, 68].map((x) => <circle key={x} cx={x} cy="28" r="2.4" fill="var(--accent)" stroke={INK} strokeWidth="1.4" />)}
       </g> };
     case "lotus":
-      return { w: 88, bg: "var(--card)", el: <g>
+      return { w: 88, bg: "var(--paper)", el: <g>
         <Lotus x="4" y="8" width="40" height="40" />
         <path d="M66 10L78 28L66 46L54 28Z" fill="var(--accent)" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
         <circle cx="66" cy="28" r="3" fill="var(--primary)" stroke={INK} strokeWidth="1.6" />
       </g> };
     case "jaali":
       return { w: 56, bg: "var(--secondary)", el: <g transform="translate(28 28)" strokeLinejoin="round">
-        <path d={octa} fill="var(--accent)" stroke={INK} strokeWidth="2.2" /><path d={starPath(8, 8, 4)} fill="var(--card)" stroke={INK} strokeWidth="1.6" />
+        <path d={octa} fill="var(--accent)" stroke={INK} strokeWidth="2.2" /><path d={starPath(8, 8, 4)} fill="var(--paper)" stroke={INK} strokeWidth="1.6" />
         <path d="M-28 -28L-22 -22M28 -28L22 -22M-28 28L-22 22M28 28L22 22" stroke="#fff3d6" strokeWidth="2.4" strokeLinecap="round" />
       </g> };
     case "arches":
       return { w: 60, bg: "var(--primary)", el: <g strokeLinejoin="round" strokeLinecap="round">
-        <path d="M8 56V30C8 16 18 8 30 4C42 8 52 16 52 30V56Z" fill="var(--card)" stroke={INK} strokeWidth="2.5" />
+        <path d="M8 56V30C8 16 18 8 30 4C42 8 52 16 52 30V56Z" fill="var(--paper)" stroke={INK} strokeWidth="2.5" />
         <path d="M16 56V32C16 22 22 17 30 14C38 17 44 22 44 32V56Z" fill="var(--accent)" stroke={INK} strokeWidth="2.2" />
         <circle cx="30" cy="34" r="3.4" fill="var(--secondary)" stroke={INK} strokeWidth="1.6" />
       </g> };
     default:
-      return { w: 48, bg: "var(--card)", el: <g fill="none" strokeWidth="5" strokeLinecap="butt" strokeLinejoin="miter">
+      return { w: 48, bg: "var(--paper)", el: <g fill="none" strokeWidth="5" strokeLinecap="butt" strokeLinejoin="miter">
         {[["var(--primary)", 2], ["var(--accent)", 13], ["var(--secondary)", 24], ["#4a3f8f", 35], ["var(--primary)", 46]].map(([c, y], i) => <path key={i} d={`M0 ${y as number + 8}L12 ${y as number}L24 ${y as number + 8}L36 ${y as number}L48 ${y as number + 8}`} stroke={c as string} />)}
       </g> };
   }
@@ -77,7 +77,7 @@ export function PatternBand({ variant, className, reverse = false }: { variant: 
   const id = useId();
   const { w, bg, el } = bandTile(variant);
   return (
-    <div aria-hidden className={cn("relative h-14 overflow-hidden border-y-[3px] border-[var(--ink,#2a1033)]", className)} style={{ background: bg }}>
+    <div aria-hidden className={cn("relative h-14 overflow-hidden border-y-[3px] border-[var(--edge)]", className)} style={{ background: bg }}>
       <svg className="drift-x absolute left-0 top-0 h-full" style={{ width: `calc(100% + ${w}px)`, ["--tile" as string]: `${w}px`, animationDirection: reverse ? "reverse" : "normal" }}>
         <defs><pattern id={id} width={w} height="56" patternUnits="userSpaceOnUse">{el}</pattern></defs>
         <rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -91,7 +91,7 @@ export function Rail({ side }: { side: "left" | "right" }) {
   const id = useId();
   const H = 300;
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-y-0 hidden w-11 overflow-hidden bg-muted xl:block", side === "left" ? "left-0 border-r-[3px]" : "right-0 border-l-[3px]")} style={{ borderColor: INK }}>
+    <div aria-hidden className={cn("pointer-events-none fixed inset-y-0 z-[5] hidden w-11 overflow-hidden bg-[var(--paper)] xl:block", side === "left" ? "left-0 border-r-[3px]" : "right-0 border-l-[3px]")} style={{ borderColor: "var(--edge)" }}>
       <svg className="drift-y absolute left-0 top-0 w-full" style={{ height: `calc(100% + ${H}px)`, ["--tile" as string]: `${H}px` }}>
         <defs>
           <pattern id={id} width="44" height={H} patternUnits="userSpaceOnUse">
@@ -118,13 +118,13 @@ export function StarRangoli({ className }: { className?: string }) {
       <g className="spin-slow" style={origin}>
         {Array.from({ length: 8 }, (_, i) => { const [x, y] = polar(86, i * 45); return <path key={i} d="M0 -13L9 0L0 13L-9 0Z" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 45})`} fill={i % 2 ? "var(--accent)" : "var(--secondary)"} />; })}
       </g>
-      <circle r="72" fill="var(--card)" />
+      <circle r="72" fill="var(--paper)" />
       <g className="spin-rev" style={origin}>
         <path d={starPath(8, 70, 40)} fill="var(--primary)" />
         <path d={starPath(8, 52, 30, -67.5)} fill="var(--accent)" />
       </g>
       <g className="spin-slow" style={origin}><path d={starPath(8, 36, 20)} fill="var(--secondary)" /></g>
-      <circle r="19" fill="var(--card)" strokeWidth="2" />
+      <circle r="19" fill="var(--paper)" strokeWidth="2" />
       <Lotus x={-15} y={-15} width={30} height={30} />
     </svg>
   );
@@ -137,7 +137,7 @@ export function Kolam({ className }: { className?: string }) {
   const colors = ["var(--primary)", "var(--secondary)", "var(--accent)", "#4a3f8f"];
   return (
     <svg viewBox="-110 -110 220 220" aria-hidden className={className} fill="none" strokeLinecap="round">
-      <circle r="104" stroke={INK} strokeWidth="2.4" fill="var(--card)" />
+      <circle r="104" stroke={INK} strokeWidth="2.4" fill="var(--paper)" />
       <g className="spin-slow" style={origin} strokeWidth="5">
         {colors.map((c, i) => <ellipse key={i} rx="76" ry="28" transform={`rotate(${i * 45})`} stroke={INK} strokeOpacity="1" strokeWidth="9" />)}
         {colors.map((c, i) => <ellipse key={`c${i}`} rx="76" ry="28" transform={`rotate(${i * 45})`} stroke={c} />)}
@@ -155,6 +155,42 @@ export function TitleOrnament({ motif = 0 }: { motif?: number }) {
   return (
     <div aria-hidden className="mx-auto mt-4 flex items-center justify-center gap-3">
       {rule}<M className="size-10" /><span className="scale-x-[-1]">{rule}</span>
+    </div>
+  );
+}
+
+/* ---------- modern organic blobs with a sports sticker, spinning on hover ---------- */
+const blobPaths = [
+  "M44 6C64 0 90 14 92 40C94 66 74 90 48 90C22 90 2 72 6 46C9 28 26 12 44 6Z",
+  "M50 4C74 8 94 28 88 54C82 80 58 94 36 86C14 78 2 56 10 34C18 14 32 2 50 4Z",
+  "M30 10C52 -2 86 12 92 42C98 70 70 92 44 90C18 88 -2 66 6 42C10 28 18 16 30 10Z",
+  "M52 2C78 6 96 30 90 56C84 82 54 96 30 84C8 72 0 44 14 24C24 10 38 0 52 2Z",
+];
+const blobColors = ["var(--primary)", "var(--secondary)", "var(--accent)", "#4a3f8f", "#e8407f", "#19a79b"];
+const blobIcons = [CricketBall, Football, Shuttlecock, Trophy, Medal, Lotus, Paisley];
+/** A row of scattered blobs that sits in its own space, so it never covers text or cards. */
+export function BlobRow({ seed = 0, className }: { seed?: number; className?: string }) {
+  const n = 7;
+  const rnd = (i: number, k: number) => { const x = Math.sin((seed + 1) * 97.13 + i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  return (
+    <div aria-hidden className={cn("relative mx-auto h-28 w-full max-w-6xl sm:h-36", className)}>
+      {Array.from({ length: n }, (_, i) => {
+        const size = 56 + Math.round(rnd(i, 1) * 44);
+        const Icon = blobIcons[Math.floor(rnd(i, 2) * blobIcons.length)]!;
+        return (
+          <div key={i} className={cn("absolute", i > 4 && "hidden sm:block", i === 5 && "hidden md:block", i === 6 && "hidden lg:block")}
+            style={{ left: `${(i / n) * 100 + rnd(i, 3) * (100 / n - 9)}%`, top: `${6 + rnd(i, 4) * 40}%` }}>
+            <div className="blob" style={{ width: `min(${size}px, 11vw)`, aspectRatio: "1" }}>
+              <div className="float-y relative size-full" style={{ animationDelay: `${-rnd(i, 5) * 5}s` }}>
+                <svg viewBox="0 0 96 96" className="size-full overflow-visible" style={{ transform: `rotate(${Math.round(rnd(i, 6) * 360)}deg)` }}>
+                  <path d={blobPaths[Math.floor(rnd(i, 7) * blobPaths.length)]} fill={blobColors[Math.floor(rnd(i, 8) * blobColors.length)]} stroke="var(--ink,#2a1033)" strokeWidth="3" strokeLinejoin="round" opacity=".92" />
+                </svg>
+                <Icon className="absolute left-1/2 top-1/2 w-[52%] -translate-x-1/2 -translate-y-1/2" />
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

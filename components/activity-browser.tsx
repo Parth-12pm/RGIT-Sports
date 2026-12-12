@@ -5,7 +5,7 @@ import { Card, Badge } from "./ui/card";
 import { Photo } from "./photo";
 
 type A = Content["activities"];
-const select = "rounded-full border-2 border-input bg-card px-4 py-2 font-semibold";
+const select = "w-full min-w-0 max-w-full truncate rounded-full border-2 border-input bg-card px-4 py-2 font-semibold sm:w-auto sm:max-w-[16rem]";
 const unique = (v: string[]) => [...new Set(v.filter(Boolean))].sort();
 
 export function ActivityBrowser({ events, achievements }: Pick<A, "events" | "achievements">) {
@@ -13,11 +13,11 @@ export function ActivityBrowser({ events, achievements }: Pick<A, "events" | "ac
   const ev = events.filter((e) => (!year || e.year === year) && (!type || e.type === type) && (!sport || e.sports.toLowerCase().includes(sport.toLowerCase())));
   const won = achievements.filter((a) => (!year || a.year === year) && (!sport || a.sport === sport));
   const filter = (label: string, value: string, set: (v: string) => void, options: string[]) => (
-    <label><span className="sr-only">{label}</span><select className={select} value={value} onChange={(e) => set(e.target.value)}><option value="">All {label}</option>{options.map((o) => <option key={o}>{o}</option>)}</select></label>
+    <label className="block min-w-0 max-w-full"><span className="sr-only">{label}</span><select className={select} value={value} onChange={(e) => set(e.target.value)}><option value="">All {label}</option>{options.map((o) => <option key={o}>{o}</option>)}</select></label>
   );
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10">
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
         {filter("years", year, setYear, unique([...events, ...achievements].map((x) => x.year)).reverse())}
         {filter("sports", sport, setSport, unique(achievements.map((a) => a.sport)))}
         {filter("event types", type, setType, unique(events.map((e) => e.type)))}

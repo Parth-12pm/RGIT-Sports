@@ -1,4 +1,4 @@
-import { Shell, PageHero, pageMetadata } from "@/components/site";
+import { PageJsonLd, Shell, PageHero, pageMetadata } from "@/components/site";
 import { Card } from "@/components/ui/card";
 import { ContactForm } from "@/components/contact-form";
 import { getContent } from "@/lib/store";
@@ -9,6 +9,7 @@ export default async function Contact() {
   const { contact: c } = await getContent();
   return (
     <Shell>
+      <PageJsonLd type="ContactPage" path="/contact" name={c.title} />
       <PageHero title={c.title} intro={c.intro} band={3} />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-10 lg:grid-cols-2">
         <Card><ContactForm /></Card>

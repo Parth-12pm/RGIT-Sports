@@ -15,7 +15,7 @@ export const contentSchema = z.object({
   home: z.object({
     eyebrow: text, headline: text, headlineAccent: text, intro: text, heroImage: image,
     primaryCta: link, secondaryCta: link, marquee: list(text), stats: list(z.object({ value: text, label: text })),
-    flagship: label, highlights: list(z.object({ title: text, text, when: text })),
+    flagship: label, highlights: list(z.object({ title: text, text, when: text.default("") })),
     notices: z.object({ title: text, items: list(z.object({ tag: text, text, date: text, href })) }),
     games: label, badminton: card, chess: card, wins: label,
     leads: z.object({ title: text, intro: text, people: list(z.object({ name: text, role: text, contact: text })) }),

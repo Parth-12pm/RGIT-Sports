@@ -228,15 +228,15 @@ export function specFor(name: string): { spec: Spec; bg: string; pattern: number
 }
 
 /** Head-and-shoulders portrait on a patterned, framed background (so it never reads as a plain grey slab). */
-export function Avatar({ name, shape = "circle", className = "" }: { name: string; shape?: "arch" | "circle"; className?: string }) {
+export function Avatar({ name, shape = "circle", className = "" }: { name: string; shape?: "arch" | "circle" | "fill"; className?: string }) {
   const { spec, bg, pattern } = specFor(name);
-  const arch = shape === "arch";
+  const arch = shape === "arch", fill = shape === "fill";
   return (
-    <span aria-hidden className={`relative block overflow-hidden ${arch ? "arch aspect-[4/5] w-full" : "aspect-square rounded-full"} ${className}`} style={{ background: bg, ["--ink" as string]: "#2a1033" }}>
+    <span aria-hidden className={`relative block overflow-hidden ${fill ? "size-full" : arch ? "arch aspect-[4/5] w-full" : "aspect-square rounded-full"} ${className}`} style={{ background: bg, ["--ink" as string]: "#2a1033" }}>
       <PatternOverlay variant={pattern} />
-      {arch && <Halo className="absolute left-1/2 top-[8%] w-[92%] -translate-x-1/2" />}
-      <span className="absolute inset-x-0 bottom-0 top-[8%] block"><Character spec={spec} bust className="absolute inset-0 size-full" /></span>
-      <span className={`pointer-events-none absolute inset-0 ${arch ? "arch" : "rounded-full"} shadow-[inset_0_0_0_3px_#fff3d6,inset_0_0_0_5px_#2a1033]`} />
+      {(arch || fill) && <Halo className="absolute left-1/2 top-[14%] w-[92%] -translate-x-1/2" />}
+      <span className={`absolute inset-x-0 bottom-0 ${fill ? "top-[22%]" : "top-[8%]"} block`}><Character spec={spec} bust className="absolute inset-0 size-full" /></span>
+      {!fill && <span className={`pointer-events-none absolute inset-0 ${arch ? "arch" : "rounded-full"} shadow-[inset_0_0_0_3px_#fff3d6,inset_0_0_0_5px_#2a1033]`} />}
     </span>
   );
 }

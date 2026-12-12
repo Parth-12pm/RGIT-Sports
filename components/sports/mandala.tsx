@@ -15,8 +15,8 @@ export function SportsMandala({ className, centre }: { className?: string; centr
   return (
     <svg viewBox="-110 -110 220 220" aria-hidden="true" className={className} fill="none" stroke="var(--ink, #2a1033)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
       <circle r="106" stroke="var(--secondary)" strokeWidth="4" strokeDasharray="0.1 7.4" />
-      <circle r="99" fill="var(--card)" strokeWidth="2.5" />
-      <circle r="63" fill="var(--muted)" />
+      <circle r="99" fill="var(--paper)" strokeWidth="2.5" />
+      <circle r="63" fill="var(--paper)" />
       <g className="spin-slow" style={origin}>
         {ring.map((I, i) => (
           <g key={i} transform={`rotate(${i * 30}) translate(0 -81)`}><I x={-15} y={-15} width={30} height={30} /></g>
@@ -26,12 +26,12 @@ export function SportsMandala({ className, centre }: { className?: string; centr
         {Array.from({ length: 16 }, (_, i) => (
           <g key={i} transform={`rotate(${i * 22.5})`}>
             <path d="M0 -29C12 -39 12 -53 0 -62C-12 -53 -12 -39 0 -29Z" fill={petalFill[i % 4]} />
-            <circle cy="-47" r="2.2" fill="var(--card)" strokeWidth="1.4" />
+            <circle cy="-47" r="2.2" fill="var(--paper)" strokeWidth="1.4" />
           </g>
         ))}
       </g>
       <circle r="28" fill="var(--accent)" strokeWidth="3" />
-      <circle r="22" fill="var(--card)" strokeWidth="1.8" strokeDasharray="2 3.4" />
+      <circle r="22" fill="var(--paper)" strokeWidth="1.8" strokeDasharray="2 3.4" />
       <Centre x={-17} y={-17} width={34} height={34} />
     </svg>
   );

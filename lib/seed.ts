@@ -155,8 +155,8 @@ export const seed: Content = {
       { tag: "Notice", text: "[Notice text, for example registration deadline]", date: "[Date]", href: "/contact" },
     ] },
     games: { eyebrow: "TRY IT", title: "Quick games" }, 
-    badminton: { title: "Badminton: in or out?", text: "Watch where the shuttle lands. Press replay to see the rally again." },
-    chess: { title: "Chess: checkmate in four moves", text: "A short game plays out on the board. Press play again to restart it." },
+    badminton: { title: "Badminton: in or out?", text: "Watch where the shuttle lands, then call it IN or OUT. Keep a streak going." },
+    chess: { title: "Chess: beat the computer", text: "You play white. Tap a piece, then tap a highlighted square. Or switch to the demo to watch a four-move checkmate." },
     wins: { eyebrow: "RECENT WINS", title: "Latest results" },
     leads: { title: "Sports Committee Leads", intro: "Contact the right person for trials, events or volunteering.", people: [
       { name: "[Name]", role: "[Role]", contact: "[Phone or email]" }, { name: "[Name]", role: "[Role]", contact: "[Phone or email]" },

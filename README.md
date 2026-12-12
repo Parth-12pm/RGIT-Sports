@@ -48,3 +48,12 @@ It lists which variables are set without printing them. The login page also show
 
 Text in square brackets (`[Name]`, `[committee email]`, `[@instagram_handle]`, `[Gymkhana room number and floor]`, notice dates) is edited in /admin.
 Empty photo slots show a dashed "Photo placeholder" box. See `docs/IMAGE-SLOTS.md` for each slot, its size and where to upload it.
+
+## Testing the APIs
+
+With the site running: `PW=your-admin-password ./scripts/api-test.sh http://localhost:3000`.
+It checks every route and API for the expected status code (pages 200, 404 page, login 200/401/403, protected routes 401, contact 200/400/403, content save 200/400/403, upload signature 200, logout 200). The contact endpoint allows 5 messages per IP per 15 minutes, so a second run straight away reports 429 for the last contact check.
+
+## If messages or edits do not persist
+
+Hosts such as Vercel have a read-only disk. Set `DATABASE_URL` (any PostgreSQL, for example Neon or Supabase free tier). Without it, contact messages are kept in memory only and are lost on restart; saving content in the admin shows an error instead of failing silently.

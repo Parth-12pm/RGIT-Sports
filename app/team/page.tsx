@@ -1,15 +1,21 @@
-import { Shell, PageHero, Photo, pageMetadata } from "@/components/site";
+import { PageJsonLd, Shell, PageHero, Photo, pageMetadata } from "@/components/site";
 import { Card } from "@/components/ui/card";
 import { InView, Tilt } from "@/components/motion/primitives";
 import { Avatar } from "@/components/sports/characters";
+import { DarbarDefs, DarbarFrame, themeFor } from "@/components/sports/darbar";
+import { PatternBand, type Band } from "@/components/sports/ornaments";
 import { getContent } from "@/lib/store";
 
 export const generateMetadata = () => pageMetadata("team", "/team");
+
+const levelBands: Band[] = ["paisley", "lotus", "arches", "jaali", "zigzag"];
 
 export default async function Team() {
   const { team } = await getContent();
   return (
     <Shell>
+      <PageJsonLd type="CollectionPage" path="/team" name={team.title} />
+      <DarbarDefs />
       <PageHero title={team.title} intro={team.intro} band={4} />
       <nav aria-label="Jump to a level" className="sticky top-[83px] z-30 border-b bg-background/95 backdrop-blur">
         <ul className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-2">
@@ -17,19 +23,25 @@ export default async function Team() {
         </ul>
       </nav>
       {team.levels.map((level, li) => (
-        <section key={li} id={`level-${li}`} className="mx-auto max-w-6xl scroll-mt-36 px-4 pt-16">
-          {li > 0 && <div aria-hidden className="mx-auto mb-8 h-12 w-1 rounded bg-accent" />}
-          <h2 className="mb-8 text-center text-3xl text-primary sm:text-4xl">{level.name}</h2>
+        <section key={li} id={`level-${li}`} className="scroll-mt-36 pt-14">
+          <PatternBand variant={levelBands[li % levelBands.length]!} reverse={li % 2 === 1} className="mb-12" />
+          <div className="mx-auto max-w-6xl px-4">
+          <h2 className="mb-10 text-center text-3xl sm:text-4xl" style={{ color: themeFor(li).a }}><span className="rounded-full px-6 py-1.5 ring-4 ring-offset-4 ring-offset-background" style={{ background: themeFor(li).soft, ["--tw-ring-color" as string]: themeFor(li).b }}>{level.name}</span></h2>
           {level.layout === "cards" ? (
             <ul className="flex flex-wrap justify-center gap-5">
               {level.roles.flatMap((r, ri) => r.members.map((p, pi) => (
-                <li key={`${ri}-${pi}`} className="w-[calc(50%-0.625rem)] sm:w-52">
-                  <InView className="h-full"><Tilt><Card className="arch painted h-full p-3 pb-5 text-center">
-                    {p.photo ? <Photo src={p.photo} alt={`${p.name}, ${r.title}`} className="arch aspect-[4/5]" /> : <Avatar name={p.name} shape="arch" />}
-                    <h3 className="mt-3 text-lg">{p.name}</h3>
-                    <p className="font-semibold leading-tight text-primary">{r.title}</p>
-                    <p className="text-sm text-muted-foreground">{p.branch}</p>
-                  </Card></Tilt></InView>
+                <li key={`${ri}-${pi}`} className="w-[calc(50%-0.625rem)] sm:w-56">
+                  <InView className="h-full"><Tilt><figure className="text-center">
+                    {/* IMAGE SLOT: member photo, 4:5 portrait, head and shoulders (admin > Team). Without one, the illustrated avatar shows. */}
+                    <DarbarFrame theme={li}>
+                      {p.photo ? <Photo src={p.photo} alt={`${p.name}, ${r.title}`} className="size-full" /> : <Avatar name={p.name} shape="fill" />}
+                    </DarbarFrame>
+                    <figcaption className="mt-3">
+                      <h3 className="text-lg leading-tight">{p.name}</h3>
+                      <p className="font-semibold leading-tight" style={{ color: themeFor(li).a }}>{r.title}</p>
+                      <p className="text-sm text-muted-foreground">{p.branch}</p>
+                    </figcaption>
+                  </figure></Tilt></InView>
                 </li>
               )))}
             </ul>
@@ -50,6 +62,7 @@ export default async function Team() {
               ))}
             </div>
           )}
+          </div>
         </section>
       ))}
     </Shell>

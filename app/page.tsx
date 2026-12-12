@@ -4,7 +4,7 @@ import { Card, Badge } from "@/components/ui/card";
 import { InView, Tilt, TextReveal, Parallax, ScrollSpin } from "@/components/motion/primitives";
 import { SwingingBalls } from "@/components/sports/swinging-balls";
 import { ShuttleDrop } from "@/components/sports/shuttle-drop";
-import { Checkmate } from "@/components/sports/checkmate";
+import { ChessGame } from "@/components/sports/chess-game";
 import { CtaButton } from "@/components/sports/cta";
 import { ArchScene } from "@/components/sports/arch-scene";
 import { Lotus, Sneaker, Trophy, Whistle, Stopwatch, Pennant, iconList } from "@/components/sports/icons";
@@ -15,7 +15,11 @@ const cardIcons = [Trophy, Whistle, Sneaker, Lotus];
 
 export default async function Home() {
   const { home: h, about, activities, site, contact } = await getContent();
-  const jsonLd = { "@context": "https://schema.org", "@type": "SportsOrganization", name: site.name, parentOrganization: { "@type": "CollegeOrUniversity", name: site.college }, address: contact.address };
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const jsonLd = [
+    { "@context": "https://schema.org", "@type": "SportsOrganization", name: site.name, url: base, logo: site.logo.startsWith("/") ? base + site.logo : site.logo, parentOrganization: { "@type": "CollegeOrUniversity", name: site.college }, address: { "@type": "PostalAddress", streetAddress: contact.address, addressCountry: "IN" } },
+    { "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: base, inLanguage: "en-IN" },
+  ];
   const seen = new Set<string>();
   const featured = activities.achievements.filter((a) => (seen.has(a.sport) ? false : !!seen.add(a.sport))).slice(0, 3);
   return (
@@ -112,7 +116,7 @@ export default async function Home() {
 
           <InView>
             <Card className="grid items-center gap-8 p-7 md:grid-cols-[1.4fr_1fr] md:p-10">
-              <div className="order-2 md:order-1"><Checkmate /></div>
+              <div className="order-2 md:order-1"><ChessGame /></div>
               <div className="order-1 md:order-2"><Badge className="bg-secondary text-secondary-foreground">Chess</Badge><h3 className="mt-4 text-3xl">{h.chess.title}</h3><p className="mt-3 text-lg text-muted-foreground">{h.chess.text}</p></div>
             </Card>
           </InView>

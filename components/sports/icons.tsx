@@ -7,7 +7,7 @@ const INK = "var(--ink, #2a1033)";
 const C = { red: "#d62839", wood: "#f0b968", cream: "#fff3d6", pink: "#a8104f", teal: "#0b6b68", gold: "#ffb000", orange: "#ee7a1d", blue: "#2f6fdb", lime: "#c6e23a", grey: "#cfd6df", plum: "#4a3f8f" };
 
 function Svg({ children, ...p }: P) {
-  return <svg viewBox="0 0 64 64" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} stroke={INK} {...p}>{children}</svg>;
+  return <svg viewBox="0 0 64 64" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} stroke={INK} data-sticker="" {...p}>{children}</svg>;
 }
 const poly = (cx: number, cy: number, r: number, rot = -90) =>
   Array.from({ length: 5 }, (_, i) => { const a = ((rot + i * 72) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const; });
