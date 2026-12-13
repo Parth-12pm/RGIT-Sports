@@ -29,7 +29,7 @@ export function Checkmate() {
     return () => clearTimeout(t);
   }, [seen, step, mate, reduce]);
   return (
-    <div ref={ref} className="flex flex-col items-center gap-3">
+    <div ref={ref} className="flex w-full flex-col items-center gap-3">
       <div role="img" aria-label="Chess board playing Scholar's mate, ending in checkmate" className="painted relative aspect-square w-full max-w-80 overflow-hidden rounded-lg border-4 border-primary">
         <div className="grid size-full grid-cols-8">
           {Array.from({ length: 64 }, (_, i) => {
@@ -47,7 +47,7 @@ export function Checkmate() {
         ))}
         {mate && <motion.p initial={{ scale: 2.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute inset-x-6 top-1/2 -translate-y-1/2 -rotate-6 rounded-xl bg-accent py-2 text-center font-display text-3xl text-accent-foreground">Checkmate!</motion.p>}
       </div>
-      <p className="min-h-7 text-sm font-semibold text-muted-foreground">{moves.slice(0, step).map((m) => m[2]).join("  ")}</p>
+      <p className="min-h-7 text-center text-sm font-semibold text-muted-foreground">{moves.slice(0, step).map((m) => m[2]).join("  ")}</p>
       <Button variant="outline" size="sm" onClick={() => setStep(0)}>Play again</Button>
     </div>
   );

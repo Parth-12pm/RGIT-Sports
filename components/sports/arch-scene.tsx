@@ -1,49 +1,73 @@
-"use client";
-import { motion, useReducedMotion } from "motion/react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Character, type Spec } from "./characters";
-import { CricketBall, Football, Leaf, Lotus, Shuttlecock, Trophy } from "./icons";
-import { SportsMandala } from "./mandala";
+import { DarbarFrame } from "./darbar";
+import { Lotus, Shuttlecock } from "./icons";
+import { Art } from "./art";
 
-const team: Spec[] = [
-  { skin: "#8a5434", hair: "crop", hairColor: "#1c1424", moustache: true, top: "jersey", topColor: "#0b6b68", trim: "#fff3d6", numeral: "7", bottom: "pants", bottomColor: "#fff3d6", pose: "bat" },
-  { skin: "#c98c5e", hair: "curly", hairColor: "#2b1b14", top: "jersey", topColor: "#a8104f", trim: "#ffb000", numeral: "10", bottom: "shorts", bottomColor: "#fff3d6", pose: "ball" },
-  { skin: "#e2a97d", hair: "bun", hairColor: "#1c1424", glasses: true, top: "tee", topColor: "#ffb000", bottom: "shorts", bottomColor: "#4a3f8f", pose: "racket" },
-];
-const yogi: Spec = { skin: "#a96d45", hair: "bun", hairColor: "#1c1424", top: "tee", topColor: "#fff3d6", bottom: "pants", bottomColor: "#a8104f", pose: "yoga" };
+const spot = (left: number, width: number, bottom: number, delay = 0): { className: string; style: CSSProperties } => ({
+  className: "absolute",
+  style: { left: `${left}%`, width: `${width}%`, bottom: `${bottom}%`, animation: `float-y ${5 + delay}s ease-in-out ${-delay}s infinite` },
+});
+const sticker = (left: number, top: number, w: number, delay: number): { className: string; style: CSSProperties } => ({
+  className: "float-y absolute",
+  style: { left: `${left}%`, top: `${top}%`, width: `${w}%`, transform: "translate(-50%,-50%)", animationDelay: `${delay}s` },
+});
 
-const bob = (d: number, delay = 0) => ({ animate: { y: [0, -7, 0] }, transition: { duration: d, repeat: Infinity, ease: "easeInOut" as const, delay } });
+/** Pale sunrise sky with a slow-turning mandala sun and a toran ground strip, light enough for maroon kits to pop. */
+function Backdrop({ stops, sun }: { stops: [string, string, string]; sun: string }) {
+  const petals = (n: number, r0: number, r1: number, w: number, fill: string, op: number) =>
+    Array.from({ length: n }, (_, i) => (
+      <path key={i} d={`M0 ${-r0}C${w} ${-r0 - (r1 - r0) * 0.3} ${w} ${-r1 + (r1 - r0) * 0.25} 0 ${-r1}C${-w} ${-r1 + (r1 - r0) * 0.25} ${-w} ${-r0 - (r1 - r0) * 0.3} 0 ${-r0}Z`} transform={`rotate(${(i * 360) / n})`} fill={fill} opacity={op} />
+    ));
+  return (
+    <svg viewBox="0 0 200 260" aria-hidden className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={stops[0]} /><stop offset=".55" stopColor={stops[1]} /><stop offset="1" stopColor={stops[2]} /></linearGradient>
+        <radialGradient id="sunglow"><stop offset="0" stopColor="#fff6d8" stopOpacity="1" /><stop offset=".6" stopColor={sun} stopOpacity=".5" /><stop offset="1" stopColor={sun} stopOpacity="0" /></radialGradient>
+      </defs>
+      <rect width="200" height="260" fill="url(#sky)" />
+      <g stroke="#a8104f" strokeOpacity=".12" strokeWidth="1" fill="none">
+        {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${i * 34 - 10} 0Q${i * 34 + 7} 20 ${i * 34 - 10} 40T${i * 34 - 10} 80T${i * 34 - 10} 120`} />)}
+      </g>
+      <g transform="translate(100 120)">
+        <path d="M-95 0A95 95 0 0 1 95 0A95 95 0 0 1 -95 0Z" fill="url(#sunglow)" />
+        <g style={{ animation: "spin-slow 90s linear infinite", transformOrigin: "0 0" }}>
+          {petals(16, 40, 92, 13, "#fff6e6", 0.35)}
+          {petals(12, 30, 66, 10, "#ffb000", 0.22)}
+        </g>
+        <g style={{ animation: "spin-rev 60s linear infinite", transformOrigin: "0 0" }}>{petals(8, 12, 40, 8, "#a8104f", 0.14)}</g>
+        <path d="M-52 0A52 52 0 0 1 52 0" fill="none" stroke="#a8104f" strokeOpacity=".4" strokeWidth="1.4" strokeDasharray="0.1 5" strokeLinecap="round" />
+      </g>
+      <path d="M0 226C40 218 70 232 100 224C130 216 160 230 200 222L200 260L0 260Z" fill="#2a1033" />
+      <path d="M0 246H200" stroke="#ffb000" strokeWidth="2.4" strokeDasharray="0.1 7" strokeLinecap="round" />
+      <g fill="#a8104f">{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${i * 15 - 2} 252L${i * 15 + 5.5} 260L${i * 15 + 13} 252Z`} />)}</g>
+    </svg>
+  );
+}
 
-/** A painted arch window: halo mandala, banana leaves and a small team of illustrated players. */
-export function ArchScene({ scene = "team", className }: { scene?: "team" | "yoga"; className?: string }) {
-  const reduce = useReducedMotion();
-  const still = reduce ? { animate: undefined, transition: undefined } : null;
-  const wrap = (d: number, delay?: number) => (still ?? bob(d, delay));
+/** Painted palace arch: a badminton smash and a cricket drive, or a seated yoga practitioner. */
+export function ArchScene({ scene = "team", className }: { scene?: "team" | "yoga"; className?: string }): ReactNode {
   const yoga = scene === "yoga";
   return (
-    <figure className={cn("relative mx-auto w-full max-w-md p-6", className)} style={{ ["--ink" as string]: "#2a1033" }}>
-      <div className="arch-frame relative aspect-[4/5] overflow-hidden" style={{ background: yoga ? "#19a79b" : "#e8407f" }}>
-        <Leaf className="absolute -left-[7%] top-[24%] h-[62%] rotate-[26deg]" fill="#0b6b68" />
-        <Leaf className="absolute -right-[9%] top-[14%] h-[58%] -rotate-[30deg]" fill={yoga ? "#128c7e" : "#18998b"} />
-        <Leaf className="absolute left-[34%] -top-[10%] h-[34%] rotate-[8deg]" fill="#0b6b68" />
-        <SportsMandala className="absolute left-1/2 top-[1%] w-[98%] -translate-x-1/2" centre={yoga ? "lotus" : "football"} />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[9%] bg-[#0b6b68]"><div className="checker h-2.5" /><div className="mt-1.5 border-t-[3px] border-dashed border-white/80" /></div>
-
-        <div className="absolute inset-x-0 bottom-[5%] flex items-end justify-center">
+    <div className={cn("mx-auto w-full max-w-sm", className)} role="img" aria-label={yoga ? "Illustration of a person meditating in a palace arch" : "Illustration of a badminton player mid-smash and a cricket batter in a palace arch"}>
+      <DarbarFrame theme={yoga ? 1 : 0}>
+        <div className="absolute inset-0 overflow-hidden">
+          <Backdrop stops={yoga ? ["#d6f0ff", "#ffd9c2", "#ffc08a"] : ["#ffe9b8", "#ffc7a3", "#ff9ab5"]} sun={yoga ? "#ffb23d" : "#ff7a4d"} />
           {yoga ? (
-            <motion.div className="w-[68%]" {...wrap(4.5)}><Character spec={yogi} className="w-full" /></motion.div>
-          ) : team.map((spec, i) => (
-            <motion.div key={i} className={cn("shrink-0", i === 1 ? "z-10 w-[45%]" : "w-[40%]", i === 0 && "-mr-[6%]", i === 2 && "-ml-[6%]")} {...wrap(3 + i * 0.6, i * 0.4)}>
-              <Character spec={spec} className="w-full" />
-            </motion.div>
-          ))}
+            <>
+              <div {...spot(11, 78, 7)}><Art name="yoga-lotus" priority className="w-full" /></div>
+              <div {...sticker(18, 26, 10, 1)}><Lotus className="w-full" /></div>
+              <div {...sticker(84, 32, 9, 1.6)}><Lotus className="w-full" /></div>
+            </>
+          ) : (
+            <>
+              <div {...spot(2, 46, 31, 1.1)}><Art name="badminton-smash" priority className="w-full" /></div>
+              <div {...spot(34, 66, 9, 0)}><Art name="batter" priority className="w-full" /></div>
+              <div {...sticker(24, 20, 8, 0.9)}><Shuttlecock className="w-full" /></div>
+            </>
+          )}
         </div>
-      </div>
-      {/* stickers breaking out of the frame */}
-      <motion.div className="absolute -left-1 top-[18%] w-14" {...(still ?? { animate: { y: [0, 14, 0], rotate: [0, -12, 0] }, transition: { duration: 5, repeat: Infinity, ease: "easeInOut" } })}>{yoga ? <Lotus /> : <Shuttlecock />}</motion.div>
-      <motion.div className="absolute -right-1 top-[34%] w-12" {...(still ?? { animate: { y: [0, -16, 0] }, transition: { duration: 1.6, repeat: Infinity, ease: "easeOut" } })}><CricketBall /></motion.div>
-      <motion.div className="absolute -left-2 bottom-[16%] w-12" {...(still ?? { animate: { rotate: 360 }, transition: { duration: 8, repeat: Infinity, ease: "linear" } })}><Football /></motion.div>
-      {!yoga && <motion.div className="absolute -right-2 bottom-[6%] w-14" {...(still ?? { animate: { rotate: [-6, 6, -6] }, transition: { duration: 3, repeat: Infinity, ease: "easeInOut" } })}><Trophy /></motion.div>}
-    </figure>
+      </DarbarFrame>
+    </div>
   );
 }

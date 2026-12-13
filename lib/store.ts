@@ -2,7 +2,7 @@ import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { Pool } from "pg";
-import { contentSchema, type Content, type Message } from "./schema";
+import { contentSchema, type Content, type Message, type Registration } from "./schema";
 import { seed } from "./seed";
 
 const url = process.env.DATABASE_URL;
@@ -81,3 +81,12 @@ function mutate(fn: (m: Message[]) => Message[]) {
 }
 export const addMessage = (m: Message) => mutate((all) => [m, ...all]);
 export const deleteMessage = (id: string) => mutate((all) => all.filter((m) => m.id !== id));
+
+export const getRegistrations = async () => (await read<Registration[]>("registrations")) ?? [];
+function mutateRegs(fn: (m: Registration[]) => Registration[]) {
+  const next = queue.then(async () => write("registrations", fn(await getRegistrations()).slice(0, 5000), true));
+  queue = next.catch(() => undefined);
+  return next;
+}
+export const addRegistration = (r: Registration) => mutateRegs((all) => [r, ...all]);
+export const deleteRegistration = (id: string) => mutateRegs((all) => all.filter((r) => r.id !== id));

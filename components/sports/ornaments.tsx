@@ -173,13 +173,13 @@ export function BlobRow({ seed = 0, className }: { seed?: number; className?: st
   const n = 7;
   const rnd = (i: number, k: number) => { const x = Math.sin((seed + 1) * 97.13 + i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
   return (
-    <div aria-hidden className={cn("relative mx-auto h-28 w-full max-w-6xl sm:h-36", className)}>
+    <div aria-hidden className={cn("relative mx-auto h-28 w-full max-w-6xl overflow-x-clip sm:h-36", className)}>
       {Array.from({ length: n }, (_, i) => {
         const size = 56 + Math.round(rnd(i, 1) * 44);
         const Icon = blobIcons[Math.floor(rnd(i, 2) * blobIcons.length)]!;
         return (
           <div key={i} className={cn("absolute", i > 4 && "hidden sm:block", i === 5 && "hidden md:block", i === 6 && "hidden lg:block")}
-            style={{ left: `${(i / n) * 100 + rnd(i, 3) * (100 / n - 9)}%`, top: `${6 + rnd(i, 4) * 40}%` }}>
+            style={{ left: `min(${((i / n) * 100 + rnd(i, 3) * (100 / n - 9)).toFixed(2)}%, calc(100% - min(${size}px, 11vw) - 6px))`, top: `${6 + rnd(i, 4) * 40}%` }}>
             <div className="blob" style={{ width: `min(${size}px, 11vw)`, aspectRatio: "1" }}>
               <div className="float-y relative size-full" style={{ animationDelay: `${-rnd(i, 5) * 5}s` }}>
                 <svg viewBox="0 0 96 96" className="size-full overflow-visible" style={{ transform: `rotate(${Math.round(rnd(i, 6) * 360)}deg)` }}>

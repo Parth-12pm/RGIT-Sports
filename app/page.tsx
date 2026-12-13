@@ -6,7 +6,9 @@ import { SwingingBalls } from "@/components/sports/swinging-balls";
 import { ShuttleDrop } from "@/components/sports/shuttle-drop";
 import { ChessGame } from "@/components/sports/chess-game";
 import { CtaButton } from "@/components/sports/cta";
+import { SportsShowcase } from "@/components/sports/showcase";
 import { ArchScene } from "@/components/sports/arch-scene";
+import { HeroDecor, HeroSunrise } from "@/components/sports/sunrise";
 import { Lotus, Sneaker, Trophy, Whistle, Stopwatch, Pennant, iconList } from "@/components/sports/icons";
 import { getContent } from "@/lib/store";
 
@@ -28,6 +30,7 @@ export default async function Home() {
 
       <section className="jaali relative overflow-hidden">
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-12 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-20">
+          <HeroDecor />
           <div className="text-center lg:text-left">
             <Badge className="bg-accent px-4 py-1 text-accent-foreground">{h.eyebrow}</Badge>
             <h1 className="mt-6 text-5xl leading-[1.1] sm:text-7xl">
@@ -40,11 +43,11 @@ export default async function Home() {
               <CtaButton {...h.secondaryCta} variant="outline" />
             </div>
           </div>
-          <Parallax distance={24} className="relative mx-auto w-full max-w-md">
+          <Parallax distance={24} className="relative mx-auto w-full max-w-md lg:max-w-lg">
             {/* IMAGE SLOT: h.heroImage (admin > Landing > Hero image). Portrait 4:5. Empty means the painted arch scene shows. */}
             {h.heroImage
               ? <Photo src={h.heroImage} alt={site.name} className="arch-frame aspect-[4/5]" />
-              : <ArchScene />}
+              : <HeroSunrise />}
           </Parallax>
         </div>
       </section>
@@ -60,10 +63,14 @@ export default async function Home() {
       </div>
 
       <InView className="mx-auto max-w-5xl px-4 pt-16">
-        <dl className="painted grid grid-cols-2 gap-px overflow-hidden rounded-2xl border-2 bg-border lg:grid-cols-4">
+        <div className="corners"><dl className="painted grid grid-cols-2 gap-px overflow-hidden rounded-2xl border-2 bg-border lg:grid-cols-4">
           {h.stats.map((s, i) => <div key={i} className="bg-card px-4 py-7 text-center"><dt className="font-display text-3xl text-primary">{s.value}</dt><dd className="mt-1 text-muted-foreground">{s.label}</dd></div>)}
-        </dl>
+        </dl></div>
       </InView>
+
+      <Section eyebrow="ON THE FIELD" title="Sports we play" motif={5}>
+        <SportsShowcase />
+      </Section>
 
       <Section eyebrow={h.flagship.eyebrow} title={h.flagship.title} motif={0}>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -105,7 +112,7 @@ export default async function Home() {
 
       <Section eyebrow={h.games.eyebrow} title={h.games.title} motif={2}>
         <div className="space-y-10">
-          <Card className="overflow-hidden px-4 pb-4"><SwingingBalls /></Card>
+          <Card className="px-4 pb-4"><SwingingBalls /></Card>
 
           <InView>
             <Card className="grid items-center gap-8 p-7 md:grid-cols-[1fr_1.4fr] md:p-10">

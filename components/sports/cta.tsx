@@ -5,7 +5,7 @@ import type { ComponentProps, MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { sportsConfetti } from "./confetti";
 
-export function CtaButton({ href, label, variant }: { href: string; label: string; variant?: ComponentProps<typeof Button>["variant"] }) {
+export function CtaButton({ href, label, variant, className }: { href: string; label: string; className?: string; variant?: ComponentProps<typeof Button>["variant"] }) {
   const router = useRouter();
   function celebrate(e: MouseEvent) {
     sportsConfetti({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight });
@@ -13,5 +13,5 @@ export function CtaButton({ href, label, variant }: { href: string; label: strin
     e.preventDefault();
     setTimeout(() => router.push(href), 450);
   }
-  return <Button asChild size="lg" variant={variant}><Link href={href || "#"} onClick={celebrate}>{label}</Link></Button>;
+  return <Button asChild size="lg" variant={variant} className={`h-auto min-h-13 max-w-full whitespace-normal py-2 text-center ${className ?? ""}`}><Link href={href || "#"} onClick={celebrate}>{label}</Link></Button>;
 }

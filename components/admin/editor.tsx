@@ -7,7 +7,7 @@ import { Input, Textarea } from "@/components/ui/input";
 
 export type Json = string | Json[] | { [k: string]: Json };
 
-const member = { name: "New member", branch: "", photo: "" };
+const member = { name: "New member", branch: "", photo: "", gender: "" };
 const role = { title: "New role", members: [member] };
 const link = { label: "New link", href: "/" };
 const card = { title: "New card", text: "" };
@@ -57,6 +57,7 @@ export function Editor({ value, field, onChange }: { value: Json; field: string;
   if (typeof value === "string") {
     if (imageKeys.has(field)) return <ImageField value={value} onChange={onChange} />;
     if (field === "layout") return <select aria-label="Layout" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)}><option value="cards">Large photo cards</option><option value="compact">Compact list</option></select>;
+    if (field === "gender") return <select aria-label="Avatar (used until a photo is uploaded)" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)}><option value="">Avatar: pick from name</option><option value="male">Avatar: male</option><option value="female">Avatar: female</option></select>;
     const long = value.length > 70 || ["text", "intro", "description", "players"].includes(field);
     return long ? <Textarea aria-label={pretty(field)} value={value} onChange={(e) => onChange(e.target.value)} /> : <Input aria-label={pretty(field)} value={value} onChange={(e) => onChange(e.target.value)} />;
   }

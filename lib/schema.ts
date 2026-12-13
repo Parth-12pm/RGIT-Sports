@@ -11,7 +11,7 @@ const seo = z.object({ title: text, description: text });
 
 export const contentSchema = z.object({
   site: z.object({ name: text, college: text, logo: image, ogImage: image, nav: list(link), footerNote: text, footerLinks: list(link) }),
-  seo: z.object({ home: seo, about: seo, activities: seo, team: seo, contact: seo }),
+  seo: z.object({ home: seo, about: seo, activities: seo, team: seo, contact: seo, register: seo.default({ title: "Register for Events and Trials", description: "Register for RGIT sports events, team trials or volunteering." }) }),
   home: z.object({
     eyebrow: text, headline: text, headlineAccent: text, intro: text, heroImage: image,
     primaryCta: link, secondaryCta: link, marquee: list(text), stats: list(z.object({ value: text, label: text })),
@@ -32,7 +32,7 @@ export const contentSchema = z.object({
     title: text, intro: text, year: text,
     levels: list(z.object({
       name: text, layout: z.enum(["cards", "compact"]),
-      roles: list(z.object({ title: text, members: list(z.object({ name: text, branch: text, photo: image })) })),
+      roles: list(z.object({ title: text, members: list(z.object({ name: text, branch: text, photo: image, gender: z.enum(["", "male", "female"]).default("") })) })),
     })),
   }),
   contact: z.object({ title: text, intro: text, address: text, email: text, phone: text, instagram: text, gymkhana: text, mapQuery: text }),
@@ -46,3 +46,14 @@ export const messageSchema = z.object({
   message: z.string().trim().min(10, "Write at least 10 characters").max(1500),
 });
 export type Message = z.infer<typeof messageSchema> & { id: string; at: string };
+
+export const registrationSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  email: z.string().trim().email("Enter a valid email").max(120),
+  phone: z.string().trim().regex(/^[0-9+\-\s]{8,15}$/, "Enter a valid phone number"),
+  branch: z.string().trim().min(2, "Enter your branch").max(40),
+  year: z.string().trim().min(1, "Choose your year").max(20),
+  event: z.string().trim().min(2, "Choose an event").max(120),
+  note: z.string().trim().max(500).optional().default(""),
+});
+export type Registration = z.infer<typeof registrationSchema> & { id: string; at: string };

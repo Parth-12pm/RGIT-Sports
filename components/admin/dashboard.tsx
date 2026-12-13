@@ -1,19 +1,20 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import type { Content, Message } from "@/lib/schema";
+import type { Content, Message, Registration } from "@/lib/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme";
 import { Editor, type Json } from "./editor";
 
-const tabs = [["home", "Landing page"], ["about", "About"], ["activities", "Activities"], ["team", "Team"], ["contact", "Contact"], ["site", "Header and footer"], ["seo", "SEO"], ["messages", "Messages"]] as const;
+const tabs = [["home", "Landing page"], ["about", "About"], ["activities", "Activities"], ["team", "Team"], ["contact", "Contact"], ["site", "Header and footer"], ["seo", "SEO"], ["registrations", "Registrations"], ["messages", "Messages"]] as const;
 type Tab = (typeof tabs)[number][0];
 
-export function Dashboard({ initial, initialMessages }: { initial: Content; initialMessages: Message[] }) {
+export function Dashboard({ initial, initialMessages, initialRegistrations }: { initial: Content; initialMessages: Message[]; initialRegistrations: Registration[] }) {
   const [content, setContent] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [messages, setMessages] = useState(initialMessages);
+  const [regs, setRegs] = useState(initialRegistrations);
   const [tab, setTab] = useState<Tab>("home");
   const [status, setStatus] = useState("");
   const dirty = content !== saved;
@@ -39,6 +40,20 @@ export function Dashboard({ initial, initialMessages }: { initial: Content; init
     const res = await fetch(`/api/admin/messages?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     if (res.ok) setMessages((m) => m.filter((x) => x.id !== id)); else setStatus("Could not delete. Log in again.");
   }
+  async function removeReg(id: string) {
+    if (!confirm("Delete this registration?")) return;
+    const res = await fetch(`/api/admin/registrations?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (res.ok) setRegs((m) => m.filter((x) => x.id !== id)); else setStatus("Could not delete. Log in again.");
+  }
+  function csv(name: string, rows: Record<string, string>[]) {
+    if (!rows.length) return;
+    const cols = Object.keys(rows[0]!);
+    const esc = (v: string) => `"${/^[=+\-@]/.test(v) ? "'" : ""}${v.replace(/"/g, '""')}"`; // the leading quote stops spreadsheets running formulas
+    const text = [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c] ?? "")).join(","))].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv" }));
+    a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  }
   async function logout() { await fetch("/api/auth/logout", { method: "POST" }); window.location.assign("/login"); }
 
   return (
@@ -48,7 +63,7 @@ export function Dashboard({ initial, initialMessages }: { initial: Content; init
         <nav aria-label="Sections" className="flex gap-2 overflow-x-auto pb-2 md:flex-col md:overflow-visible">
           {tabs.map(([k, label]) => (
             <Button key={k} variant={tab === k ? "accent" : "ghost"} className="shrink-0 justify-start md:w-full" onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined}>
-              {label}{k === "messages" ? ` (${messages.length})` : ""}
+              {label}{k === "messages" ? ` (${messages.length})` : k === "registrations" ? ` (${regs.length})` : ""}
             </Button>
           ))}
         </nav>
@@ -62,12 +77,17 @@ export function Dashboard({ initial, initialMessages }: { initial: Content; init
         <div className="sticky top-0 z-10 bg-background pb-3 pt-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="text-2xl text-primary">{tabs.find(([k]) => k === tab)?.[1]}</h1>
-            <Button onClick={save} disabled={!dirty}>Save changes</Button>
+            {tab === "registrations" ? <Button onClick={() => csv("registrations", regs.map((r) => ({ Date: new Date(r.at).toLocaleString("en-IN"), Name: r.name, Email: r.email, Phone: r.phone, Branch: r.branch, Year: r.year, Event: r.event, Note: r.note })))} disabled={!regs.length}>Download CSV</Button> : tab === "messages" ? <Button onClick={() => csv("messages", messages.map((m) => ({ Date: new Date(m.at).toLocaleString("en-IN"), Name: m.name, Email: m.email, Subject: m.subject, Message: m.message })))} disabled={!messages.length}>Download CSV</Button> : <Button onClick={save} disabled={!dirty}>Save changes</Button>}
           </div>
           <p role="status" className="mt-1 min-h-6 font-semibold">{status || (dirty ? "You have unsaved changes." : "")}</p>
           <div className="truck-band rounded-full" />
         </div>
-        {tab === "messages" ? (
+        {tab === "registrations" ? (
+          <div className="space-y-3">
+            {regs.length === 0 && <p>No registrations yet. People sign up at /register.</p>}
+            {regs.map((r) => <Card key={r.id}><p className="font-bold">{r.name} <span className="font-normal text-primary">for {r.event}</span></p><p className="text-sm text-muted-foreground">{r.branch}, {r.year} · {r.email} · {r.phone} · {new Date(r.at).toLocaleDateString("en-IN")}</p>{r.note && <p className="my-2 whitespace-pre-wrap">{r.note}</p>}<Button className="mt-2" variant="destructive" size="sm" onClick={() => removeReg(r.id)}>Delete</Button></Card>)}
+          </div>
+        ) : tab === "messages" ? (
           <div className="space-y-3">
             {messages.length === 0 && <p>No messages yet.</p>}
             {messages.map((m) => <Card key={m.id}><p className="font-bold">{m.subject}</p><p className="text-sm text-muted-foreground">{m.name} · {m.email} · {new Date(m.at).toLocaleDateString("en-IN")}</p><p className="my-2 whitespace-pre-wrap">{m.message}</p><Button variant="destructive" size="sm" onClick={() => remove(m.id)}>Delete</Button></Card>)}

@@ -57,3 +57,11 @@ It checks every route and API for the expected status code (pages 200, 404 page,
 ## If messages or edits do not persist
 
 Hosts such as Vercel have a read-only disk. Set `DATABASE_URL` (any PostgreSQL, for example Neon or Supabase free tier). Without it, contact messages are kept in memory only and are lost on restart; saving content in the admin shows an error instead of failing silently.
+
+## Registrations
+
+Visitors sign up at `/register` (events, team trials or volunteering). In /admin open **Registrations** to read them, delete them, or press **Download CSV** (opens in Excel or Google Sheets). Messages can be downloaded the same way.
+
+## Chess levels
+
+The home page chess game has an Easy, Hard and Extreme level (the engine is in `lib/chess-ai.ts`) and an Undo button. Extreme thinks for about 2 seconds per move.

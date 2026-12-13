@@ -16,6 +16,8 @@
     "@fontsource/mukta": "^5.3.1",
     "@fontsource/yatra-one": "^5.3.1",
     "@radix-ui/react-slot": "^1.5.3",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "canvas-confetti": "^1.9.4",
     "chess.js": "^1.4.0",
     "class-variance-authority": "^0.7.1",
@@ -30,9 +32,7 @@
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
-    "zod": "^4.6.7",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

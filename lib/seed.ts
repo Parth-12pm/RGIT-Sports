@@ -1,6 +1,6 @@
 import type { Content } from "./schema";
 
-const m = (name: string, branch = "") => ({ name, branch, photo: "" });
+const m = (name: string, branch = "") => ({ name, branch, photo: "", gender: "" as "" | "male" | "female" });
 const role = (title: string, ...members: ReturnType<typeof m>[]) => ({ title, members });
 const ev = (name: string, year: string, date: string, type: string, sports: string) => ({ name, year, date, type, sports, image: "" });
 const win = (title: string, year: string, sport: string, players: string) => ({ title, year, sport, players, image: "" });
@@ -122,20 +122,21 @@ export const seed: Content = {
     ogImage: "", // IMAGE SLOT: social share preview, 1200x630 px (club photo or banner with the logo)
     nav: [{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Activities", href: "/activities" }, { label: "Team", href: "/team" }, { label: "Contact", href: "/contact" }],
     footerNote: "Run by students of the RGIT Sports and Yoga Committee.",
-    footerLinks: [{ label: "Past activities", href: "/activities" }, { label: "Committee 2026-27", href: "/team" }, { label: "Contact us", href: "/contact" }],
+    footerLinks: [{ label: "Register for events", href: "/register" }, { label: "Past activities", href: "/activities" }, { label: "Committee 2026-27", href: "/team" }, { label: "Contact us", href: "/contact" }],
   },
   seo: {
     home: seoOf("RGIT Sports & Yoga Committee, Mumbai", "Campus tournaments, yearly yoga camps and team trials at MCT's Rajiv Gandhi Institute of Technology, Mumbai. See Olympia, Ranangan, Impulse Marathon and past results."),
     about: seoOf("About the Committee", "What the Sports and Yoga Committee does at RGIT Mumbai: facilities, institute support and the sports we play."),
     activities: seoOf("Past Activities and Achievements", "Events organised by the RGIT sports committee and results from Mumbai University and intercollegiate tournaments, 2021 to 2025."),
     team: seoOf("Committee 2026-27", "The RGIT Sports and Yoga Committee for 2026-27: faculty, core committee, heads and members."),
+    register: seoOf("Register for Events and Trials", "Register online for RGIT sports events, Olympia, Ranangan, Impulse Marathon, yoga camp, team trials or volunteering."),
     contact: seoOf("Contact the Sports Committee", "Email or message the RGIT Sports and Yoga Committee about trials, events or volunteering."),
   },
   home: {
     eyebrow: "MCT's RGIT · Sports and Yoga Committee", headline: "Poore josh se,", headlineAccent: "khelo RGIT!",
     intro: "The Sports and Yoga Committee runs campus tournaments, yearly yoga camps and team trials at RGIT, and sends our teams to Mumbai University events.",
     heroImage: "", // IMAGE SLOT (optional): hero photo, portrait 4:5, e.g. a team group shot. Leave empty to keep the illustrated arch.
-    primaryCta: { label: "Register for Events", href: "/contact" }, // swap href for your registration form link when you have one
+    primaryCta: { label: "Register for Events", href: "/register" },
     secondaryCta: { label: "Past Achievements", href: "/activities" },
     marquee: ["Olympia", "Ranangan", "Impulse Marathon", "SmashIT", "TPL", "FPL", "Yoga Day"],
     stats: [
@@ -156,7 +157,7 @@ export const seed: Content = {
     ] },
     games: { eyebrow: "TRY IT", title: "Quick games" }, 
     badminton: { title: "Badminton: in or out?", text: "Watch where the shuttle lands, then call it IN or OUT. Keep a streak going." },
-    chess: { title: "Chess: beat the computer", text: "You play white. Tap a piece, then tap a highlighted square. Or switch to the demo to watch a four-move checkmate." },
+    chess: { title: "Chess: beat the computer", text: "You play white. Tap a piece, then tap a highlighted square. Pick Easy, Hard or Extreme, or watch a four-move checkmate demo." },
     wins: { eyebrow: "RECENT WINS", title: "Latest results" },
     leads: { title: "Sports Committee Leads", intro: "Contact the right person for trials, events or volunteering.", people: [
       { name: "[Name]", role: "[Role]", contact: "[Phone or email]" }, { name: "[Name]", role: "[Role]", contact: "[Phone or email]" },
@@ -164,7 +165,7 @@ export const seed: Content = {
     ] },
     closingTitle: "Join team trials or volunteer for events",
     closingText: "Tell us which sport you play or which event you want to help with, and the committee will get back to you.",
-    closingCta: { label: "Sign up for trials or volunteering", href: "/contact" },
+    closingCta: { label: "Sign up for trials or volunteering", href: "/register" },
   },
   about: {
     title: "About the committee",

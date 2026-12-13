@@ -54,7 +54,7 @@ export function DarbarFrame({ theme = 0, children, className }: { theme?: number
   );
   return (
     <div className={cn("relative mx-auto aspect-[200/260] w-full", className)}>
-      <div className="absolute inset-0" style={{ clipPath: "url(#darbar-clip)", background: t.soft }}>{children}</div>
+      <div className="absolute inset-0 overflow-hidden" style={{ clipPath: "url(#darbar-clip)", background: t.soft }}>{children}</div>
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
         {/* plinth */}
         <rect x="6" y="240" width="188" height="14" rx="3" fill={t.a} stroke={INK} strokeWidth="2.5" />

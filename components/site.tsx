@@ -6,6 +6,7 @@ import { getContent } from "@/lib/store";
 import { Header } from "./header";
 import { SectionTitle } from "./motion/primitives";
 import { ScrollBall } from "./sports/scroll-ball";
+import { DarbarDefs } from "./sports/darbar";
 import { IconBand } from "./sports/mandala";
 import { BlobRow, Kolam, PatternBand, Rail, StarRangoli, type Band } from "./sports/ornaments";
 
@@ -15,6 +16,7 @@ export async function Shell({ children }: { children: ReactNode }) {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-accent focus:p-3 focus:text-accent-foreground">Skip to content</a>
       <Header name={site.name} logo={site.logo} nav={site.nav} />
+      <DarbarDefs />
       <div className="hidden xl:block" aria-hidden><Rail side="left" /><Rail side="right" /></div>
       <main id="main">{children}</main>
       <ScrollBall />
