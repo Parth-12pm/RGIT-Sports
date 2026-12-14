@@ -24,19 +24,19 @@ export function Splash({ name, logo, tagline = "Poore josh se, khelo RGIT!" }: {
         <div className="splash-pop flex size-36 items-center justify-center rounded-full bg-white shadow-[8px_8px_0_#ffbe2e] sm:size-44">
           {logo ? <Image src={logo} alt="" width={128} height={128} priority /> : <Football className="size-24" />}
         </div>
-        <h1 aria-label={name} className="font-display text-4xl sm:text-6xl">
-          {name.split("").map((c, i) => <span aria-hidden key={i} className="splash-letter inline-block whitespace-pre" style={{ animationDelay: `${0.35 + i * 0.04}s` }}>{c}</span>)}
+        <h1 aria-label={name} className="font-display text-[1.9rem] min-[360px]:text-4xl sm:text-6xl">
+          {name.split(" ").map((word, w, all) => (
+            <span aria-hidden key={w} className={`inline-block whitespace-nowrap ${w < all.length - 1 ? "mr-[0.28em]" : ""}`}>
+              {word.split("").map((c, i) => <span key={i} className="splash-letter inline-block" style={{ animationDelay: `${0.35 + (all.slice(0, w).join(" ").length + (w ? 1 : 0) + i) * 0.04}s` }}>{c}</span>)}
+            </span>
+          ))}
         </h1>
         <p className="splash-fade font-display text-xl text-[#ffbe2e] sm:text-2xl" style={{ animationDelay: "1.2s" }}>{tagline}</p>
-        <div aria-hidden className="flex items-end gap-5 pt-16 sm:gap-8">
+        <div aria-hidden className="flex items-end justify-center gap-5 sm:gap-8 pt-14">
           {[CricketBall, Football, Shuttlecock, Basketball, TennisBall].map((Icon, i) => (
-            <div key={i} className="flex flex-col items-center">
-              <div className="bounce-ball" style={{ animationDelay: `${i * 0.14}s` }}><Icon className="size-11 sm:size-14" /></div>
-              <div className="mt-1 h-2 w-9 rounded-full bg-black/50" />
-            </div>
+            <div key={i} className="flex flex-col items-center"><div className="bounce-ball" style={{ animationDelay: `${i * 0.14}s` }}><Icon className="size-11 sm:size-14" /></div><div className="bounce-shadow mt-1 h-2 w-8 rounded-full bg-black/40" style={{ animationDelay: `${i * 0.14}s` }} /></div>
           ))}
         </div>
-        <div aria-hidden className="h-3 w-64 overflow-hidden rounded-full border-2 border-[#fcefd9]/60 sm:w-80"><div className="splash-bar h-full origin-left rounded-full bg-gradient-to-r from-[#ff5c95] via-[#ffbe2e] to-[#4fd1c5]" /></div>
         <button type="button" onClick={() => setShow(false)} className="cursor-pointer rounded-full border-2 border-[#ffbe2e] px-5 py-1.5 text-sm font-semibold text-[#ffbe2e] hover:bg-[#ffbe2e] hover:text-[#2a1033]">Skip</button>
       </div>
     </div>

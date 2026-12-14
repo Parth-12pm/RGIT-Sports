@@ -1,5 +1,6 @@
 "use client";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect } from "react";
 import { BadmintonRacket, Bat, CricketBall, Football, Knight, Medal, Shuttlecock, Sneaker, TennisBall, Trophy, Whistle, Yogi } from "./icons";
 
@@ -40,5 +41,5 @@ export function Floaters() {
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);
   }, [reduce, rawX, rawY]);
-  return <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden">{items.map((item, i) => <Floater key={i} item={item} mx={mx} my={my} scroll={scrollY} />)}</div>;
+  return <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">{items.map((item, i) => <Floater key={i} item={item} mx={mx} my={my} scroll={scrollY} />)}</div>;
 }

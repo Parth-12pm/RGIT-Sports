@@ -1,6 +1,7 @@
 "use client";
 /* Small motion-primitives style building blocks on top of `motion`. */
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useReducedMotion } from "@/lib/motion";
+import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, type ReactNode, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 import { TitleOrnament } from "@/components/sports/ornaments";

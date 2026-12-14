@@ -1,29 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import { Art, type ArtName } from "./art";
+import { Dots, MiniFlower, Ring } from "./flowers";
 
 /* Hero sunrise: a big many-layered flower rising behind the athletes, long rays fanning out of it,
    and a few small blooms in the empty corners. Everything turns slowly; the athletes react to hover. */
 
 const f = (n: number) => n.toFixed(1);
-/** A ring of n petals pointing out, each with a centre vein. */
-function Ring({ n, r0, r1, w, fill, stroke, vein = true, off = 0, op = 1 }: { n: number; r0: number; r1: number; w: number; fill: string; stroke: string; vein?: boolean; off?: number; op?: number }) {
-  const L = r1 - r0;
-  const d = `M0 ${-r0}C${f(w)} ${f(-r0 - L * 0.25)} ${f(w)} ${f(-r1 + L * 0.3)} 0 ${-r1}C${f(-w)} ${f(-r1 + L * 0.3)} ${f(-w)} ${f(-r0 - L * 0.25)} 0 ${-r0}Z`;
-  return (
-    <g opacity={op}>
-      {Array.from({ length: n }, (_, i) => (
-        <g key={i} transform={`rotate(${f(off + (i * 360) / n)})`}>
-          <path d={d} fill={fill} stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
-          {vein && <path d={`M0 ${-r0 - L * 0.12}L0 ${-r1 + L * 0.2}`} stroke={stroke} strokeWidth="1.2" strokeLinecap="round" opacity=".55" />}
-        </g>
-      ))}
-    </g>
-  );
-}
-function Dots({ n, r, size, fill }: { n: number; r: number; size: number; fill: string }) {
-  return <g fill={fill}>{Array.from({ length: n }, (_, i) => { const a = (i * Math.PI * 2) / n; return <circle key={i} cx={f(Math.cos(a) * r)} cy={f(Math.sin(a) * r)} r={size} />; })}</g>;
-}
 const INK = "#2a1033";
 
 /** Full bloom: marigold outer petals, pink, cream, then a seed-pod centre. Radius is about 100 units. */
@@ -45,7 +27,7 @@ function Bloom({ spin = 1 }: { spin?: number }) {
 /** The big sunrise layer: rays plus the large flower. Drawn in a 1000 x 1000 box centred on 0,0. */
 function SunLayer() {
   return (
-    <svg viewBox="-500 -500 1000 1000" aria-hidden className="sun-layer absolute left-1/2 top-[56%] aspect-square w-[230%] -translate-x-1/2 -translate-y-1/2">
+    <svg viewBox="-500 -500 1000 1000" aria-hidden className="sun-layer absolute left-[57%] top-[54%] aspect-square w-[230%] -translate-x-1/2 -translate-y-1/2">
       <defs>
         <radialGradient id="ray-a" gradientUnits="userSpaceOnUse" r="500"><stop offset="0" stopColor="#ffb000" stopOpacity=".9" /><stop offset=".6" stopColor="#ffb000" stopOpacity=".34" /><stop offset="1" stopColor="#ffb000" stopOpacity="0" /></radialGradient>
         <radialGradient id="ray-b" gradientUnits="userSpaceOnUse" r="500"><stop offset="0" stopColor="#e8407f" stopOpacity=".75" /><stop offset=".6" stopColor="#e8407f" stopOpacity=".26" /><stop offset="1" stopColor="#e8407f" stopOpacity="0" /></radialGradient>
@@ -65,22 +47,6 @@ function SunLayer() {
   );
 }
 
-/** Small blooms with their own short rays, for the empty corners. */
-function Satellite({ className, style, tone = 0, spin = 1 }: { className?: string; style?: CSSProperties; tone?: number; spin?: number }) {
-  const [a, b] = [["#ffcf5c", "#ff8fbf"], ["#ff8fbf", "#c9f0e4"], ["#c9f0e4", "#ffcf5c"]][tone % 3]!;
-  return (
-    <svg viewBox="-80 -80 160 160" aria-hidden className={cn("absolute", className)} style={style}>
-      <g style={{ animation: `spin-rev ${70 * spin}s linear infinite`, transformOrigin: "0 0" }} stroke="#a8104f" strokeOpacity=".35" strokeWidth="1.6" strokeLinecap="round">
-        {Array.from({ length: 16 }, (_, i) => <path key={i} d="M0 -58L0 -76" strokeDasharray={i % 2 ? "0.1 5" : "none"} transform={`rotate(${i * 22.5})`} />)}
-      </g>
-      <g style={{ animation: `spin-slow ${60 * spin}s linear infinite`, transformOrigin: "0 0" }}><Ring n={12} r0={22} r1={56} w={10} fill={a} stroke="#a8104f" /></g>
-      <g style={{ animation: `spin-rev ${50 * spin}s linear infinite`, transformOrigin: "0 0" }}><Ring n={8} r0={12} r1={38} w={9} fill={b} stroke="#a8104f" off={11} /></g>
-      <circle r="12" fill="#ffb000" stroke={INK} strokeWidth="1.4" />
-      <Dots n={8} r={7} size={1.3} fill="#a8104f" />
-    </svg>
-  );
-}
-
 const POP = "ath pointer-events-auto absolute";
 function Athlete({ name, left, width, bottom, delay, tilt = 1, z = 1 }: { name: ArtName; left: number; width: number; bottom: number; delay: number; tilt?: number; z?: number }) {
   return (
@@ -93,11 +59,11 @@ function Athlete({ name, left, width, bottom, delay, tilt = 1, z = 1 }: { name: 
 /** Right-hand cell of the home hero. */
 export function HeroSunrise(): ReactNode {
   return (
-    <div className="sunrise relative mx-auto aspect-[1/1.02] w-full max-w-md" role="img" aria-label="Illustration of a badminton player, a cricket batter and a footballer in front of a rising flower sun">
+    <div className="sunrise relative mx-auto aspect-[1/1.06] w-full max-w-md lg:ml-auto lg:max-w-xl" role="img" aria-label="Illustration of a badminton player, a cricket batter and a footballer in front of a rising flower sun">
       <SunLayer />
-      <Athlete name="badminton-smash" left={-2} width={36} bottom={30} delay={1.1} tilt={1} />
-      <Athlete name="batter" left={24} width={54} bottom={5} delay={0} tilt={-1} z={2} />
-      <Athlete name="football-dribble" left={70} width={32} bottom={9} delay={0.7} tilt={1} z={3} />
+      <Athlete name="badminton-smash" left={3} width={30} bottom={40} delay={1.1} tilt={1} />
+      <Athlete name="batter" left={29} width={42} bottom={14} delay={0} tilt={-1} z={2} />
+      <Athlete name="football-dribble" left={70} width={26} bottom={24} delay={0.7} tilt={1} z={3} />
     </div>
   );
 }
@@ -106,10 +72,10 @@ export function HeroSunrise(): ReactNode {
 export function HeroDecor(): ReactNode {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <Satellite tone={1} className="left-[3%] top-[1%] w-20 opacity-80 sm:w-24" spin={1.2} />
-      <Satellite tone={0} className="left-[44%] top-[3%] hidden w-24 opacity-75 lg:block" spin={0.9} />
-      <Satellite tone={2} className="bottom-[2%] left-[1%] w-28 opacity-80 sm:w-32" spin={1.1} />
-      <Satellite tone={1} className="bottom-[1%] left-[43%] hidden w-20 opacity-70 lg:block" spin={1.3} />
+      <MiniFlower tone={1} className="right-3 top-1 w-14 opacity-80 sm:left-[3%] sm:right-auto sm:top-[1%] sm:w-24" spin={1.2} />
+      <MiniFlower tone={0} className="left-[44%] top-[3%] hidden w-24 opacity-75 lg:block" spin={0.9} />
+      <MiniFlower tone={2} className="bottom-[2%] left-[1%] w-28 opacity-80 sm:w-32" spin={1.1} />
+      <MiniFlower tone={1} className="bottom-[1%] left-[43%] hidden w-20 opacity-70 lg:block" spin={1.3} />
     </div>
   );
 }

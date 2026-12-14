@@ -1,11 +1,12 @@
 "use client";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { ChessPiece } from "./chess-piece";
+import { useReducedMotion } from "@/lib/motion";
+import { motion, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 type Piece = { id: number; type: string; white: boolean; sq: string };
 const back = "RNBQKBNR";
-const glyph: Record<string, string> = { K: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟" };
 const start: Piece[] = [...back].flatMap((t, f) => {
   const file = "abcdefgh"[f]!;
   return [
@@ -39,10 +40,10 @@ export function Checkmate() {
           })}
         </div>
         {position(step).map((p) => (
-          <motion.span key={p.id} initial={false} className="absolute flex size-[12.5%] items-center justify-center text-[clamp(1.3rem,6vw,1.9rem)] leading-none"
+          <motion.span key={p.id} initial={false} className="absolute flex size-[12.5%] items-center justify-center leading-none"
             animate={{ left: `${"abcdefgh".indexOf(p.sq[0]!) * 12.5}%`, top: `${(8 - Number(p.sq[1])) * 12.5}%` }}
-            style={{ color: p.white ? "#fff" : "#2a1033", textShadow: p.white ? "0 0 2px #2a1033, 0 0 2px #2a1033" : "none" }}>
-            {glyph[p.type]}{"︎"}
+          >
+            <ChessPiece type={p.type} white={p.white} className="size-[88%]" />
           </motion.span>
         ))}
         {mate && <motion.p initial={{ scale: 2.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute inset-x-6 top-1/2 -translate-y-1/2 -rotate-6 rounded-xl bg-accent py-2 text-center font-display text-3xl text-accent-foreground">Checkmate!</motion.p>}

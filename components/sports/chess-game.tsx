@@ -1,11 +1,11 @@
 "use client";
+import { ChessPiece } from "./chess-piece";
 import { Chess, type Square } from "chess.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkmate } from "./checkmate";
 import { chooseMove, type Level } from "@/lib/chess-ai";
 
-const glyph: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const files = "abcdefgh";
 
 /** chess.js keeps undo history only on the same object, so copy by replaying the moves. */
@@ -64,8 +64,8 @@ function Play() {
           const king = p?.type === "k" && game.inCheck() && game.turn() === p.color;
           return (
             <button key={sq} type="button" onClick={() => click(sq)} aria-label={`${sq}${p ? ` ${p.color === "w" ? "white" : "black"} ${p.type}` : ""}`}
-              className={`relative flex items-center justify-center text-[clamp(1.2rem,6vw,1.9rem)] leading-none ${king ? "bg-primary" : picked ? "bg-accent" : recent ? (dark ? "bg-[#d49a3f]" : "bg-[#fff0a8]") : dark ? "bg-[#b9772f]" : "bg-[#ffe7bb]"}`}>
-              {p && <span style={{ color: p.color === "w" ? "#fff" : "#2a1033", textShadow: p.color === "w" ? "0 0 2px #2a1033, 0 0 2px #2a1033" : "none" }}>{glyph[p.type]}{"︎"}</span>}
+              className={`relative flex items-center justify-center leading-none ${king ? "bg-primary" : picked ? "bg-accent" : recent ? (dark ? "bg-[#d49a3f]" : "bg-[#fff0a8]") : dark ? "bg-[#b9772f]" : "bg-[#ffe7bb]"}`}>
+              {p && <ChessPiece type={p.type} white={p.color === "w"} className="size-[88%]" />}
               {hint && <span className={`absolute rounded-full ${p ? "inset-1 border-4 border-primary/70" : "size-3 bg-primary/60"}`} />}
             </button>
           );

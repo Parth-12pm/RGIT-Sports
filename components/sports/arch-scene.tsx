@@ -55,7 +55,7 @@ export function ArchScene({ scene = "team", className }: { scene?: "team" | "yog
           <Backdrop stops={yoga ? ["#d6f0ff", "#ffd9c2", "#ffc08a"] : ["#ffe9b8", "#ffc7a3", "#ff9ab5"]} sun={yoga ? "#ffb23d" : "#ff7a4d"} />
           {yoga ? (
             <>
-              <div {...spot(11, 78, 7)}><Art name="yoga-lotus" priority className="w-full" /></div>
+              <div {...spot(20, 60, 10)}><Art name="yoga-lotus" priority className="w-full" /></div>
               <div {...sticker(18, 26, 10, 1)}><Lotus className="w-full" /></div>
               <div {...sticker(84, 32, 9, 1.6)}><Lotus className="w-full" /></div>
             </>
