@@ -120,14 +120,15 @@ export const seed: Content = {
     name: "RGIT Sports & Yoga", college: "MCT's Rajiv Gandhi Institute of Technology",
     logo: "/logo.png", // committee logo extracted from the 2026-27 committee PDF
     ogImage: "", // IMAGE SLOT: social share preview, 1200x630 px (club photo or banner with the logo)
-    nav: [{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Activities", href: "/activities" }, { label: "Team", href: "/team" }, { label: "Contact", href: "/contact" }],
+    nav: [{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Activities", href: "/activities" }, { label: "Gallery", href: "/gallery" }, { label: "Team", href: "/team" }, { label: "Contact", href: "/contact" }],
     footerNote: "Run by students of the RGIT Sports and Yoga Committee.",
-    footerLinks: [{ label: "Register for events", href: "/register" }, { label: "Past activities", href: "/activities" }, { label: "Committee 2026-27", href: "/team" }, { label: "Contact us", href: "/contact" }],
+    footerLinks: [{ label: "Register for events", href: "/register" }, { label: "Past activities", href: "/activities" }, { label: "Photo gallery", href: "/gallery" }, { label: "Committee 2026-27", href: "/team" }, { label: "Contact us", href: "/contact" }],
   },
   seo: {
     home: seoOf("RGIT Sports & Yoga Committee, Mumbai", "Campus tournaments, yearly yoga camps and team trials at MCT's Rajiv Gandhi Institute of Technology, Mumbai. See Olympia, Ranangan, Impulse Marathon and past results."),
     about: seoOf("About the Committee", "What the Sports and Yoga Committee does at RGIT Mumbai: facilities, institute support and the sports we play."),
     activities: seoOf("Past Activities and Achievements", "Events organised by the RGIT sports committee and results from Mumbai University and intercollegiate tournaments, 2021 to 2025."),
+    gallery: seoOf("Photo Gallery", "Photos from RGIT sports events: Olympia, Ranangan, Impulse Marathon, yoga camps and more."),
     team: seoOf("Committee 2026-27", "The RGIT Sports and Yoga Committee for 2026-27: faculty, core committee, heads and members."),
     register: seoOf("Register for Events and Trials", "Register online for RGIT sports events, Olympia, Ranangan, Impulse Marathon, yoga camp, team trials or volunteering."),
     contact: seoOf("Contact the Sports Committee", "Email or message the RGIT Sports and Yoga Committee about trials, events or volunteering."),

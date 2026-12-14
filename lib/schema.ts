@@ -11,7 +11,7 @@ const seo = z.object({ title: text, description: text });
 
 export const contentSchema = z.object({
   site: z.object({ name: text, college: text, logo: image, ogImage: image, nav: list(link), footerNote: text, footerLinks: list(link) }),
-  seo: z.object({ home: seo, about: seo, activities: seo, team: seo, contact: seo, register: seo.default({ title: "Register for Events and Trials", description: "Register for RGIT sports events, team trials or volunteering." }) }),
+  seo: z.object({ home: seo, about: seo, activities: seo, team: seo, contact: seo, gallery: seo.default({ title: "Photo Gallery", description: "Photos from RGIT sports events: Olympia, Ranangan, Impulse Marathon, yoga camps and more." }), register: seo.default({ title: "Register for Events and Trials", description: "Register for RGIT sports events, team trials or volunteering." }) }),
   home: z.object({
     eyebrow: text, headline: text, headlineAccent: text, intro: text, heroImage: image,
     primaryCta: link, secondaryCta: link, marquee: list(text), stats: list(z.object({ value: text, label: text })),
@@ -26,7 +26,7 @@ export const contentSchema = z.object({
     title: text, intro: text,
     events: list(z.object({ name: text, year: text, date: text, type: text, sports: text, image })),
     achievements: list(z.object({ title: text, year: text, sport: text, players: text, image })),
-    gallery: list(z.object({ image, caption: text })),
+    gallery: list(z.object({ image, caption: text.default(""), event: text.default(""), category: text.default("Other"), takenOn: z.string().max(10).default("") })),
   }),
   team: z.object({
     title: text, intro: text, year: text,

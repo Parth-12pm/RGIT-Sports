@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme";
 import { Editor, type Json } from "./editor";
+import { GalleryUploader } from "./gallery-uploader";
 
-const tabs = [["home", "Landing page"], ["about", "About"], ["activities", "Activities"], ["team", "Team"], ["contact", "Contact"], ["site", "Header and footer"], ["seo", "SEO"], ["registrations", "Registrations"], ["messages", "Messages"]] as const;
+const tabs = [["home", "Landing page"], ["about", "About"], ["activities", "Activities"], ["gallery", "Gallery photos"], ["team", "Team"], ["contact", "Contact"], ["site", "Header and footer"], ["seo", "SEO"], ["registrations", "Registrations"], ["messages", "Messages"]] as const;
 type Tab = (typeof tabs)[number][0];
 
 export function Dashboard({ initial, initialMessages, initialRegistrations }: { initial: Content; initialMessages: Message[]; initialRegistrations: Registration[] }) {
@@ -92,8 +93,13 @@ export function Dashboard({ initial, initialMessages, initialRegistrations }: { 
             {messages.length === 0 && <p>No messages yet.</p>}
             {messages.map((m) => <Card key={m.id}><p className="font-bold">{m.subject}</p><p className="text-sm text-muted-foreground">{m.name} · {m.email} · {new Date(m.at).toLocaleDateString("en-IN")}</p><p className="my-2 whitespace-pre-wrap">{m.message}</p><Button variant="destructive" size="sm" onClick={() => remove(m.id)}>Delete</Button></Card>)}
           </div>
+        ) : tab === "gallery" ? (
+          <Card key={tab}>
+            <GalleryUploader events={content.activities.events.map((e) => e.name)} onAdd={(items) => { setStatus(""); setContent((c) => ({ ...c, activities: { ...c.activities, gallery: [...items, ...c.activities.gallery] } })); }} />
+            <Editor field="gallery" value={content.activities.gallery as unknown as Json} onChange={(v) => { setStatus(""); setContent((c) => ({ ...c, activities: { ...c.activities, gallery: v as Content["activities"]["gallery"] } })); }} />
+          </Card>
         ) : (
-          <Card key={tab}><Editor field={tab} value={content[tab] as unknown as Json} onChange={(v) => { setStatus(""); setContent((c) => ({ ...c, [tab]: v }) as Content); }} /></Card>
+          <Card key={tab}><Editor field={tab} value={content[tab as Exclude<Tab, "gallery" | "registrations" | "messages">] as unknown as Json} onChange={(v) => { setStatus(""); setContent((c) => ({ ...c, [tab]: v }) as Content); }} /></Card>
         )}
       </main>
     </div>

@@ -31,7 +31,7 @@ export default async function Home() {
       <section className="jaali relative overflow-hidden">
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-10 2xl:max-w-7xl lg:grid-cols-[1fr_1.1fr] lg:pb-28 lg:pt-14">
           <HeroDecor />
-          <div className="text-center lg:-ml-4 lg:text-left xl:-ml-12 2xl:-ml-20">
+          <div className="text-center lg:-ml-[11px] lg:text-left xl:-ml-[43px] 2xl:-ml-[75px]">
             <Badge className="bg-accent px-4 py-1 text-accent-foreground">{h.eyebrow}</Badge>
             <h1 className="mt-6 text-5xl leading-[1.1] sm:text-7xl">
               <TextReveal text={h.headline} className="block" />

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { GALLERY_CATEGORIES } from "@/lib/cloud";
 
 export type Json = string | Json[] | { [k: string]: Json };
 
@@ -15,31 +16,35 @@ const card = { title: "New card", text: "" };
 const blanks: Record<string, Json> = {
   nav: link, footerLinks: link, marquee: "New item", sports: "New sport", highlights: { title: "", text: "", when: "" }, items: { tag: "Notice", text: "", date: "", href: "/contact" }, people: { name: "", role: "", contact: "" }, facilities: card, support: card,
   stats: { value: "", label: "" }, events: { name: "New event", year: "", date: "", type: "", sports: "", image: "" },
-  achievements: { title: "New achievement", year: "", sport: "", players: "", image: "" }, gallery: { image: "", caption: "" },
+  achievements: { title: "New achievement", year: "", sport: "", players: "", image: "" }, gallery: { image: "", caption: "", event: "", category: "Other", takenOn: "" },
   levels: { name: "New level", layout: "cards", roles: [role] }, roles: role, members: member,
 };
 const names: Record<string, string> = { seo: "Search engine (SEO)", href: "Link", ogImage: "Social share image", mapQuery: "Map search text", levels: "Hierarchy levels (top first)" };
 const pretty = (k: string) => names[k] ?? k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 const imageKeys = new Set(["image", "photo", "logo", "ogImage", "heroImage"]);
 
+/** Uploads one image straight to Cloudinary with a server-signed request and returns its URL. */
+export async function uploadImage(file: File): Promise<string> {
+  if (file.size > 8_000_000) throw new Error(`${file.name} is over 8 MB`);
+  const signed = await fetch("/api/admin/upload", { method: "POST" });
+  const info = (await signed.json()) as { url?: string; fields?: Record<string, string>; error?: string };
+  if (!signed.ok || !info.url || !info.fields) throw new Error(info.error ?? "Log in again");
+  const form = new FormData();
+  Object.entries(info.fields).forEach(([k, v]) => form.append(k, v));
+  form.append("file", file);
+  const res = await fetch(info.url, { method: "POST", body: form });
+  const out = (await res.json()) as { secure_url?: string; error?: { message: string } };
+  if (!out.secure_url) throw new Error(out.error?.message ?? "Upload failed");
+  return out.secure_url;
+}
+
 function ImageField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [status, setStatus] = useState("");
   async function upload(file?: File) {
     if (!file) return;
-    if (file.size > 5_000_000) return setStatus("Choose an image under 5 MB");
     setStatus("Uploading...");
-    try {
-      const signed = await fetch("/api/admin/upload", { method: "POST" });
-      const info = (await signed.json()) as { url?: string; fields?: Record<string, string>; error?: string };
-      if (!signed.ok || !info.url || !info.fields) throw new Error(info.error ?? "Log in again");
-      const form = new FormData();
-      Object.entries(info.fields).forEach(([k, v]) => form.append(k, v));
-      form.append("file", file);
-      const res = await fetch(info.url, { method: "POST", body: form });
-      const out = (await res.json()) as { secure_url?: string; error?: { message: string } };
-      if (!out.secure_url) throw new Error(out.error?.message ?? "Upload failed");
-      onChange(out.secure_url); setStatus("Uploaded. Press Save.");
-    } catch (e) { setStatus(e instanceof Error ? e.message : "Upload failed"); }
+    try { onChange(await uploadImage(file)); setStatus("Uploaded. Press Save."); }
+    catch (e) { setStatus(e instanceof Error ? e.message : "Upload failed"); }
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -57,6 +62,8 @@ export function Editor({ value, field, onChange }: { value: Json; field: string;
   if (typeof value === "string") {
     if (imageKeys.has(field)) return <ImageField value={value} onChange={onChange} />;
     if (field === "layout") return <select aria-label="Layout" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)}><option value="cards">Large photo cards</option><option value="compact">Compact list</option></select>;
+    if (field === "category") return <select aria-label="Category" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)}>{GALLERY_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>;
+    if (field === "takenOn") return <input type="date" aria-label="Date taken" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)} />;
     if (field === "gender") return <select aria-label="Avatar (used until a photo is uploaded)" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)}><option value="">Avatar: pick from name</option><option value="male">Avatar: male</option><option value="female">Avatar: female</option></select>;
     const long = value.length > 70 || ["text", "intro", "description", "players"].includes(field);
     return long ? <Textarea aria-label={pretty(field)} value={value} onChange={(e) => onChange(e.target.value)} /> : <Input aria-label={pretty(field)} value={value} onChange={(e) => onChange(e.target.value)} />;
@@ -67,7 +74,7 @@ export function Editor({ value, field, onChange }: { value: Json; field: string;
       <div className="space-y-2">
         {value.map((item, i) => {
           const o = typeof item === "object" && !Array.isArray(item) ? item : null;
-          const label = o ? String(o.name || o.title || o.label || o.caption || `Item ${i + 1}`) : String(item);
+          const label = o ? String(o.name || o.title || o.label || o.caption || (o.event ? `${o.event} · ${o.category ?? ""} ${o.takenOn ?? ""}` : `Item ${i + 1}`)) : String(item);
           const controls = (
             <div className="flex gap-1">
               <Button type="button" variant="outline" size="sm" aria-label={`Move ${label} up`} disabled={i === 0} onClick={() => swap(i, i - 1)}><ArrowUp className="size-4" /></Button>
