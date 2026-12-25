@@ -6,6 +6,7 @@ import { GALLERY_CATEGORIES } from "@/lib/cloud";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { uploadImage } from "./editor";
+import { autoCrop, CropDialog, type Shape } from "./cropper";
 
 type Item = Content["activities"]["gallery"][number];
 const field = "w-full rounded-lg border-2 border-input bg-background p-2";
@@ -18,6 +19,10 @@ export function GalleryUploader({ events, onAdd }: { events: string[]; onAdd: (i
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [shape, setShape] = useState<Shape>("original");
+  const [adjust, setAdjust] = useState(false);
+  const [ask, setAsk] = useState<{ file: File; resolve: (f: File | null) => void } | null>(null);
+  const crop = (file: File) => new Promise<File | null>((resolve) => setAsk({ file, resolve }));
 
   async function go() {
     if (!files.length) return setMsg("Choose at least one photo.");
@@ -26,7 +31,11 @@ export function GalleryUploader({ events, onAdd }: { events: string[]; onAdd: (i
     const failed: string[] = [];
     for (const [i, f] of files.entries()) {
       setMsg(`Uploading ${i + 1} of ${files.length}...`);
-      try { done.push({ image: await uploadImage(f), caption, event, category, takenOn }); }
+      try {
+        const ready = adjust ? await crop(f) : await autoCrop(f, shape);
+        if (!ready) { failed.push(`${f.name}: skipped`); continue; }
+        done.push({ image: await uploadImage(ready), caption, event, category, takenOn });
+      }
       catch (e) { failed.push(`${f.name}: ${e instanceof Error ? e.message : "failed"}`); }
     }
     if (done.length) onAdd(done);
@@ -54,11 +63,20 @@ export function GalleryUploader({ events, onAdd }: { events: string[]; onAdd: (i
           <Input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={120} />
         </label>
       </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm font-semibold">Photo shape
+          <select className={field} value={shape} onChange={(e) => setShape(e.target.value as Shape)} disabled={adjust}>
+            <option value="original">Keep as taken</option><option value="portrait">Portrait (tall)</option><option value="square">Square</option><option value="landscape">Landscape (wide)</option>
+          </select>
+        </label>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold"><input type="checkbox" checked={adjust} onChange={(e) => setAdjust(e.target.checked)} className="size-4" /> Let me crop each photo myself</label>
+      </div>
       <input type="file" multiple accept="image/jpeg,image/png,image/webp" aria-label="Photos" className="block w-full text-sm" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" onClick={go} disabled={busy || !files.length}>{busy ? "Uploading..." : `Upload ${files.length || ""} photo${files.length === 1 ? "" : "s"}`}</Button>
         <span role="status" className="text-sm font-semibold">{msg}</span>
       </div>
+      {ask && <CropDialog file={ask.file} initial={shape === "original" ? "landscape" : shape} shapes={["portrait", "square", "landscape", "original"]} onCancel={() => { ask.resolve(null); setAsk(null); }} onDone={(f) => { ask.resolve(f); setAsk(null); }} />}
     </div>
   );
 }

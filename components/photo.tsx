@@ -2,8 +2,8 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /** Shows the uploaded image, or (when `slot` is given) a labelled placeholder saying which photo belongs here. */
-export function Photo({ src, alt, className = "", slot }: { src: string; alt: string; className?: string; slot?: string }) {
-  if (src) return <span className={cn("relative block overflow-hidden", className)}><Image src={src} alt={alt} fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover" /></span>;
+export function Photo({ src, alt, className = "", slot, position = "center" }: { src: string; alt: string; className?: string; slot?: string; position?: "center" | "top" }) {
+  if (src) return <span className={cn("relative block overflow-hidden", className)}><Image src={src} alt={alt} fill sizes="(max-width: 768px) 100vw, 400px" className={position === "top" ? "object-cover object-[50%_15%]" : "object-cover"} /></span>;
   if (!slot) return null;
   return (
     <span role="img" aria-label={`Photo placeholder: ${slot}`} className={cn("jaali flex flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border-2 border-dashed border-input bg-muted/70 p-3 text-center", className)}>

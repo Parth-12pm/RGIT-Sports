@@ -2,6 +2,7 @@ import { PageJsonLd, Shell, PageHero, Photo, pageMetadata } from "@/components/s
 import { Card } from "@/components/ui/card";
 import { InView, Tilt } from "@/components/motion/primitives";
 import { Avatar } from "@/components/sports/characters";
+import { Portrait } from "@/components/sports/portrait";
 import { DarbarFrame, themeFor } from "@/components/sports/darbar";
 import { PatternBand, type Band } from "@/components/sports/ornaments";
 import { getContent } from "@/lib/store";
@@ -33,7 +34,7 @@ export default async function Team() {
                   <InView className="h-full"><Tilt><figure className="text-center">
                     {/* IMAGE SLOT: member photo, 4:5 portrait, head and shoulders (admin > Team). Without one, the illustrated avatar shows. */}
                     <DarbarFrame theme={li}>
-                      {p.photo ? <Photo src={p.photo} alt={`${p.name}, ${r.title}`} className="size-full" /> : <Avatar name={p.name} gender={p.gender} shape="fill" />}
+                      {p.photo ? <Portrait src={p.photo} alt={`${p.name}, ${r.title}`} /> : <Avatar name={p.name} gender={p.gender} shape="fill" />}
                     </DarbarFrame>
                     <figcaption className="mt-3">
                       <h3 className="text-lg leading-tight">{p.name}</h3>
@@ -52,7 +53,7 @@ export default async function Team() {
                   <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {r.members.map((p, pi) => (
                       <li key={pi} className="flex items-center gap-3">
-                        {p.photo ? <Photo src={p.photo} alt={p.name} className="size-12 shrink-0 rounded-full" /> : <Avatar name={p.name} gender={p.gender} className="size-12 shrink-0" />}
+                        {p.photo ? <Photo src={p.photo} alt={p.name} position="top" className="size-12 shrink-0 rounded-full" /> : <Avatar name={p.name} gender={p.gender} className="size-12 shrink-0" />}
                         <span><span className="block font-semibold leading-tight">{p.name}</span><span className="text-sm text-muted-foreground">{p.branch}</span></span>
                       </li>
                     ))}

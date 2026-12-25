@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { GALLERY_CATEGORIES } from "@/lib/cloud";
+import { CropDialog, type Shape } from "./cropper";
 
 export type Json = string | Json[] | { [k: string]: Json };
 
@@ -38,8 +39,17 @@ export async function uploadImage(file: File): Promise<string> {
   return out.secure_url;
 }
 
-function ImageField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+/** Default crop shape and the shapes offered for each kind of image field. */
+const cropFor: Record<string, { initial: Shape; shapes?: Shape[]; note?: string }> = {
+  photo: { initial: "portrait", shapes: ["portrait", "square"], note: "Team photos are shown in a tall arch frame, so Portrait fits best. Keep the face in the upper middle." },
+  heroImage: { initial: "portrait", shapes: ["portrait", "square"] },
+  logo: { initial: "square", shapes: ["square", "original"] },
+  ogImage: { initial: "wide", shapes: ["wide", "original"], note: "Social share image, shown wide (about 1.9 : 1)." },
+};
+
+function ImageField({ value, onChange, field }: { value: string; onChange: (v: string) => void; field: string }) {
   const [status, setStatus] = useState("");
+  const [pending, setPending] = useState<File | null>(null);
   async function upload(file?: File) {
     if (!file) return;
     setStatus("Uploading...");
@@ -50,17 +60,18 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="flex flex-wrap items-center gap-2">
       {value && <img src={value} alt="" className="size-14 rounded-lg bg-white object-cover" />}
       <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-input px-3 py-1 text-sm font-semibold focus-within:outline-3 focus-within:outline-ring">
-        <Upload className="size-4" /> Upload<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
+        <Upload className="size-4" /> Upload<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setStatus(""); setPending(f); } e.target.value = ""; }} />
       </label>
       {value && <Button type="button" variant="ghost" size="sm" onClick={() => onChange("")}>Remove image</Button>}
       <span role="status" className="text-sm">{status}</span>
+      {pending && <CropDialog file={pending} {...(cropFor[field] ?? { initial: "landscape" })} onCancel={() => setPending(null)} onDone={(f) => { setPending(null); void upload(f); }} />}
     </div>
   );
 }
 
 export function Editor({ value, field, onChange }: { value: Json; field: string; onChange: (v: Json) => void }) {
   if (typeof value === "string") {
-    if (imageKeys.has(field)) return <ImageField value={value} onChange={onChange} />;
+    if (imageKeys.has(field)) return <ImageField value={value} onChange={onChange} field={field} />;
     if (field === "layout") return <select aria-label="Layout" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)}><option value="cards">Large photo cards</option><option value="compact">Compact list</option></select>;
     if (field === "category") return <select aria-label="Category" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)}>{GALLERY_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>;
     if (field === "takenOn") return <input type="date" aria-label="Date taken" className="rounded-lg border-2 border-input bg-background p-2" value={value} onChange={(e) => onChange(e.target.value)} />;
